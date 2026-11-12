@@ -179,10 +179,10 @@ export const numeri = [
   { id: '13', nome: 'La Morte', disponibile: false, carta: '/carte/morte.png' },
   { id: '14', nome: 'La Temperanza', disponibile: false, carta: '/carte/temperanza.png' },
   { id: '15', nome: 'Il Diavolo', disponibile: false, carta: '/carte/diavolo.png' },
-  { id: '16', nome: 'La Torre', disponibile: false },
+  { id: '16', nome: 'La Torre', disponibile: false, carta: '/carte/torre.png' },
   { id: '17', nome: 'La Stella', disponibile: false, carta: '/carte/stella.png' },
   { id: '18', nome: 'La Luna', disponibile: false, carta: '/carte/luna.png' },
   { id: '19', nome: 'Il Sole', disponibile: false, carta: '/carte/sole.png' },
-  { id: '20', nome: 'Il Giudizio', disponibile: false },
-  { id: '21', nome: 'Il Mondo', disponibile: false }
+  { id: '20', nome: 'Il Giudizio', disponibile: false, carta: '/carte/giudizio.png' },
+  { id: '21', nome: 'Il Mondo', disponibile: false, carta: '/carte/mondo.png' }
 ]

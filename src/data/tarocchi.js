@@ -91,7 +91,7 @@ export const tarocchi = [
     rovesciato: 'Liberazione. Le catene si allentano: stai cominciando a vedere cosa ti tratteneva.'
   },
   {
-    id: 'torre', romano: 'XVI', nome: 'La Torre', immagine: '',
+    id: 'torre', romano: 'XVI', nome: 'La Torre', immagine: '/carte/torre.png',
     dritto: 'Un crollo improvviso, una rivelazione. Ciò che era costruito sul falso cade, e libera.',
     rovesciato: 'Un crollo rimandato. Il cambiamento che temi è già in corso: resistergli lo rende solo più lento.'
   },
@@ -111,12 +111,12 @@ export const tarocchi = [
     rovesciato: 'Gioia rimandata, ottimismo eccessivo. La luce c’è, ma qualcosa la vela.'
   },
   {
-    id: 'giudizio', romano: 'XX', nome: 'Il Giudizio', immagine: '',
+    id: 'giudizio', romano: 'XX', nome: 'Il Giudizio', immagine: '/carte/giudizio.png',
     dritto: 'Risveglio, rinascita, una chiamata. È il momento di rispondere.',
     rovesciato: 'Dubbio, autocritica troppo severa. Stai ignorando una chiamata per paura.'
   },
   {
-    id: 'mondo', romano: 'XXI', nome: 'Il Mondo', immagine: '',
+    id: 'mondo', romano: 'XXI', nome: 'Il Mondo', immagine: '/carte/mondo.png',
     dritto: 'Compimento, pienezza. Un viaggio è arrivato alla meta e un ciclo si chiude.',
     rovesciato: 'Qualcosa resta incompiuto. Manca l’ultimo passo per chiudere il cerchio.'
   }
