@@ -32,8 +32,8 @@ function vaiA(id) {
     <nav class="menu">
       <span class="logo">Arcanamente</span>
       <div class="voci">
-        <button @click="vaiA('collana')">La collana</button>
-        <button @click="vaiA('glossario')">Glossario</button>
+        <button class="sottolinea" @click="vaiA('collana')">La collana</button>
+        <button class="sottolinea" @click="vaiA('glossario')">Glossario</button>
       </div>
     </nav>
 
@@ -50,7 +50,7 @@ function vaiA(id) {
         Una rivista per ogni arcano maggiore dei tarocchi. Ogni numero si legge
         da due lati: capovolgilo per scoprire l’altra metà della carta.
       </p>
-      <RouterLink to="/numero/00" class="invito">Inizia dal N°00, Il Matto →</RouterLink>
+      <RouterLink to="/numero/00" class="invito sottolinea">Inizia dal N°00, Il Matto <span class="freccia">→</span></RouterLink>
     </div>
 
     <p class="scorri">↓ scorri</p>
@@ -70,7 +70,7 @@ function vaiA(id) {
 
   <!-- 3. LA COLLANA: le carte posate sul tavolo, un po' sfalsate e storte -->
   <section id="collana" class="sezione">
-    <div class="intestazione">
+    <div class="intestazione" v-reveal>
       <h2>La collana</h2>
       <p class="spiegazione">
         Ventidue numeri, uno per arcano. Le carte con l’angolo piegato sono già
@@ -79,15 +79,22 @@ function vaiA(id) {
     </div>
 
     <div class="tavolo">
-      <template v-for="numero in numeri" :key="numero.id">
+      <!-- ANIMAZIONE: ogni carta è dentro un <div v-reveal> che la fa "posare sul tavolo".
+           ritardo: le carte di una stessa riga arrivano una dopo l'altra (70ms l'una),
+           (i % 6) = la posizione nella riga: 0, 1, 2, 3, 4, 5 -->
+      <template v-for="(numero, i) in numeri" :key="numero.id">
         <!-- numero uscito: la carta è un link alla sua pagina -->
         <RouterLink v-if="numero.disponibile" :to="'/numero/' + numero.id" class="posto">
-          <RiquadroNumero :numero="numero" />
+          <div v-reveal="{ tipo: 'carta', ritardo: (i % 6) * 70 }">
+            <RiquadroNumero :numero="numero" />
+          </div>
         </RouterLink>
 
         <!-- numero non ancora uscito: carta normale, non cliccabile -->
         <div v-else class="posto">
-          <RiquadroNumero :numero="numero" />
+          <div v-reveal="{ tipo: 'carta', ritardo: (i % 6) * 70 }">
+            <RiquadroNumero :numero="numero" />
+          </div>
         </div>
       </template>
     </div>
@@ -96,13 +103,13 @@ function vaiA(id) {
   <!-- 4. GLOSSARIO + FOOTER: la parte scura in fondo -->
   <div class="scuro">
     <section id="glossario" class="sezione">
-      <div class="intestazione">
+      <div class="intestazione" v-reveal>
         <h2>Glossario</h2>
         <p class="spiegazione">Le parole inventate nate dentro le pagine di Arcanamente.</p>
       </div>
 
       <ul class="parole">
-        <li v-for="voce in anteprimaGlossario" :key="voce.id">
+        <li v-for="(voce, i) in anteprimaGlossario" :key="voce.id" v-reveal="{ tipo: 'up', ritardo: i * 90 }">
           <span class="parola">{{ voce.parola }}</span>
           <span class="dettagli">
             <!-- il pallino ha il colore del lato da cui viene la parola -->
@@ -154,9 +161,6 @@ function vaiA(id) {
   padding: 0;
 }
 
-.voci button:hover {
-  text-decoration: underline;
-}
 
 .sottotitolo {
   margin: auto 0 0;                  /* "auto" spinge il blocco al centro della testata */
@@ -201,9 +205,6 @@ function vaiA(id) {
   text-decoration: none;
 }
 
-.invito:hover {
-  text-decoration: underline;
-}
 
 .scorri {
   font-size: 13px;
@@ -259,7 +260,7 @@ h2 {
   display: block;
   color: inherit;
   text-decoration: none;
-  transition: rotate 0.3s ease;     /* quando cambia inclinazione, lo fa con calma */
+  transition: rotate 0.3s ease, translate 0.4s var(--ease);   /* quando cambia inclinazione o si alza, lo fa con calma */
 }
 
 /* ogni colonna scende un po' di più o di meno e la carta è un po' storta:
@@ -275,6 +276,7 @@ h2 {
 @media (hover: hover) {
   a.posto:hover {
     rotate: 0deg;
+    translate: 0 -8px;              /* e si solleva un poco dal tavolo */
   }
 }
 
@@ -348,5 +350,19 @@ h2 {
   /* sul telefono niente scalini: solo la 2ª colonna scende un po' */
   .posto:nth-child(n) { margin-top: 0; }
   .posto:nth-child(2n) { margin-top: 40px; }
+}
+
+/* ── ANIMAZIONE D'APERTURA (parte da sola quando si apre la pagina) ──
+   sale / svela / respira sono scritte in style.css.
+   L'ultimo numero di ogni riga è il ritardo: gli elementi arrivano uno dopo l'altro.
+   "both" = prima di partire l'elemento resta nello stato iniziale (nascosto) */
+.sottotitolo  { animation: sale var(--dur) var(--ease) 0.1s both; }
+.logo-grande  { animation: svela 1.3s var(--ease) 0.2s both; }
+.intro        { animation: sale var(--dur) var(--ease) 0.6s both; }
+.invito       { animation: sale var(--dur) var(--ease) 0.75s both; }
+.scorri {
+  animation:
+    sale var(--dur) var(--ease) 1s both,
+    respira 2.4s ease-in-out 2s infinite;   /* poi continua a "respirare" */
 }
 </style>

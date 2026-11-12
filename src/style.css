@@ -62,3 +62,105 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fascia-binario { animation: none; }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   ANIMAZIONI
+   Tutti i tempi stanno qui: per renderle più lente o più veloci
+   cambia --dur (durata) ed --ease (il "modo" di muoversi).
+   Stile: elegante e lento, come una carta che si scopre.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --dur: 0.9s;
+  --ease: cubic-bezier(.22, 1, .36, 1);   /* parte veloce e si posa piano */
+}
+
+/* ── APERTURE: animazioni che partono da sole all'apertura della pagina ── */
+
+/* sale: arriva dal basso e appare */
+@keyframes sale {
+  from { opacity: 0; translate: 0 24px; }
+}
+
+/* svela: l'immagine si scopre dal basso verso l'alto, con un leggero zoom che si assesta */
+@keyframes svela {
+  from { clip-path: inset(100% 0 0 0); scale: 1.08; }
+  to   { clip-path: inset(0 0 0 0);    scale: 1; }
+}
+
+/* respira: per "↓ scorri", si muove piano su e giù */
+@keyframes respira {
+  50% { translate: 0 6px; opacity: 0.55; }
+}
+
+/* ── REVEAL: elementi che entrano quando arrivi a vederli (v-reveal) ──
+   Usiamo translate / scale (e non transform) così non litighiamo con le
+   rotazioni delle carte (rotate) già scritte nelle pagine. */
+.js [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--dur) var(--ease) var(--ritardo, 0ms),
+    translate var(--dur) var(--ease) var(--ritardo, 0ms),
+    scale var(--dur) var(--ease) var(--ritardo, 0ms),
+    clip-path calc(var(--dur) * 1.4) var(--ease) var(--ritardo, 0ms);
+}
+.js [data-reveal="up"]    { translate: 0 32px; }
+.js [data-reveal="fade"]  { }
+/* carta: scende dall'alto e si posa sul tavolo, come quando si stende un mazzo */
+.js [data-reveal="carta"] { translate: 0 -48px; scale: 1.04; }
+/* mask: si scopre dal basso, come una carta girata piano */
+.js [data-reveal="mask"]  { opacity: 1; clip-path: inset(100% 0 0 0); scale: 1.06; }
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* ── MICRO-INTERAZIONI ── */
+
+/* sottolineatura che si disegna da sinistra a destra.
+   Si usa aggiungendo class="sottolinea" a un link o a un bottone */
+.sottolinea {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.5s var(--ease);
+}
+.sottolinea:hover,
+.sottolinea:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* la freccia → scivola in avanti quando passi sopra.
+   Si usa mettendo la freccia dentro <span class="freccia">→</span> */
+.freccia {
+  display: inline-block;
+  transition: translate 0.45s var(--ease);
+}
+a:hover .freccia,
+button:hover .freccia {
+  translate: 6px 0;
+}
+
+/* bottoni: quando li premi si "schiacciano" appena */
+button:active {
+  scale: 0.97;
+}
+
+/* chi ha chiesto al computer "meno animazioni" vede tutto subito, fermo */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    clip-path: none;
+  }
+}

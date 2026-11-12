@@ -5,7 +5,7 @@
   il CONTENUTO invece è un componente dedicato, diverso per ognuno.
 -->
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { numeri } from '../data/numeri.js'
 import SitoFooter from '../components/SitoFooter.vue'
@@ -40,6 +40,29 @@ const approfondimento = computed(() =>
 // che numero ha questo approfondimento nel suo lato: 01, 02...
 const indice = computed(() => lato.value.approfondimenti.indexOf(approfondimento.value) + 1)
 
+// ── LA BARRA DI LETTURA ──
+// "letto" va da 0 (inizio pagina) a 1 (fine pagina): la barra in alto si allunga di conseguenza
+const letto = ref(0)
+let inAttesa = false
+
+function aggiornaLettura() {
+  // requestAnimationFrame: aggiorniamo una volta per "fotogramma", non a ogni pixel di scroll
+  if (inAttesa) return
+  inAttesa = true
+  requestAnimationFrame(() => {
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    letto.value = max > 0 ? Math.min(window.scrollY / max, 1) : 0
+    inAttesa = false
+  })
+}
+
+// quando la pagina si apre iniziamo ad ascoltare lo scroll, quando si chiude smettiamo
+onMounted(() => {
+  window.addEventListener('scroll', aggiornaLettura, { passive: true })
+  aggiornaLettura()
+})
+onUnmounted(() => window.removeEventListener('scroll', aggiornaLettura))
+
 // le frasi della fascia (ripetute finché sono almeno 8, come nella pagina del numero)
 const frasiFascia = computed(() => {
   const frasi = approfondimento.value.fascia || [approfondimento.value.titolo]
@@ -59,12 +82,16 @@ const frasiFascia = computed(() => {
       '--sfumatura': lato.sfumatura || lato.colore
     }"
   >
+    <!-- 0. BARRA DI LETTURA: sottile, in alto, si riempie mentre leggi.
+         scaleX va da 0 a 1: la barra è "schiacciata" all'inizio e si allunga -->
+    <div class="barra-lettura" aria-hidden="true" :style="{ transform: `scaleX(${letto})` }"></div>
+
     <!-- 1. APERTURA -->
     <section class="apertura">
       <nav class="barra">
-        <RouterLink to="/" class="logo">Arcanamente</RouterLink>
+        <RouterLink to="/" class="logo sottolinea">Arcanamente</RouterLink>
         <!-- torniamo alla pagina del numero, sul lato giusto -->
-        <RouterLink :to="'/numero/' + numero.id + '?lato=' + chiaveLato" class="indietro">
+        <RouterLink :to="'/numero/' + numero.id + '?lato=' + chiaveLato" class="indietro sottolinea">
           ← N°{{ numero.id }} · {{ lato.nome }}
         </RouterLink>
       </nav>
@@ -118,9 +145,7 @@ const frasiFascia = computed(() => {
   text-decoration: none;
 }
 
-.barra a:hover {
-  text-decoration: underline;
-}
+
 
 .logo {
   font-weight: 500;
@@ -192,4 +217,22 @@ h1 {
     margin-right: 0;
   }
 }
+
+/* ── BARRA DI LETTURA ── */
+.barra-lettura {
+  position: fixed;          /* resta ferma in alto anche quando scorri */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: currentColor; /* il colore del testo del lato */
+  transform-origin: left;   /* si allunga da sinistra verso destra */
+  transform: scaleX(0);
+  z-index: 10;
+}
+
+/* ── ANIMAZIONE D'APERTURA (sale è in style.css) ── */
+.apertura .etichetta    { animation: sale var(--dur) var(--ease) 0.1s both; }
+.apertura h1            { animation: sale var(--dur) var(--ease) 0.25s both; }
+.apertura .sotto-titolo { animation: sale var(--dur) var(--ease) 0.45s both; }
 </style>

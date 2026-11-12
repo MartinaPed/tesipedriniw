@@ -52,7 +52,7 @@ const frasiFascia = computed(() => {
     <section class="apertura">
       <nav class="barra">
         <RouterLink to="/" class="logo">Arcanamente</RouterLink>
-        <RouterLink to="/" class="indietro">← La collana</RouterLink>
+        <RouterLink to="/" class="indietro sottolinea">← La collana</RouterLink>
       </nav>
 
       <!-- carta a sinistra e testi a destra, uno accanto all'altro -->
@@ -74,7 +74,7 @@ const frasiFascia = computed(() => {
 
       <div class="piede">
         <p>↓ scorri</p>
-        <button class="gira-piccolo" @click="emit('cambia-lato')">
+        <button class="gira-piccolo sottolinea" @click="emit('cambia-lato')">
           <span class="giro">↻</span> Gira la rivista
         </button>
       </div>
@@ -94,8 +94,8 @@ const frasiFascia = computed(() => {
     <!-- 3. EDITORIALE: la frase d'apertura in grande, poi il testo su due colonne -->
     <section class="sezione">
       <h2 class="etichetta">Editoriale</h2>
-      <p v-if="lato.citazione" class="citazione">{{ lato.citazione }}</p>
-      <div class="editoriale">
+      <p v-if="lato.citazione" class="citazione" v-reveal>{{ lato.citazione }}</p>
+      <div class="editoriale" v-reveal="{ tipo: 'up', ritardo: 150 }">
         <p v-for="(paragrafo, i) in lato.editoriale" :key="i">{{ paragrafo }}</p>
       </div>
     </section>
@@ -110,13 +110,14 @@ const frasiFascia = computed(() => {
         :key="app.id"
         :to="'/numero/' + numero.id + '/' + app.id"
         class="approfondimento"
+        v-reveal
       >
         <div class="testo-app">
           <span class="indice">0{{ i + 1 }}</span>
           <h3>{{ app.titolo }}</h3>
           <p class="sottotitolo">{{ app.sottotitolo }}</p>
           <p class="anteprima">{{ app.anteprima }}</p>
-          <p class="leggi">Leggi →</p>
+          <p class="leggi"><span class="sottolinea-finta">Leggi</span> <span class="freccia">→</span></p>
         </div>
 
         <!-- IL VENTAGLIO: 3 carte aperte a ventaglio.
@@ -136,7 +137,7 @@ const frasiFascia = computed(() => {
     <!-- 5. LE PAROLE DI QUESTO LATO (dal glossario) -->
     <section v-if="parole.length" class="sezione">
       <h2 class="etichetta">Le parole di questo lato</h2>
-      <div class="parole">
+      <div class="parole" v-reveal>
         <VoceDizionario v-for="voce in parole" :key="voce.id" :voce="voce" />
       </div>
     </section>
@@ -145,7 +146,7 @@ const frasiFascia = computed(() => {
     <section class="sezione cambia">
       <p class="etichetta">Gira la rivista per scoprire l'altra metà del numero</p>
       <!-- al click mandiamo il messaggio "cambia-lato" alla pagina -->
-      <button @click="emit('cambia-lato')">
+      <button v-reveal @click="emit('cambia-lato')">
         <span class="giro">↻</span>
         {{ altroLato.nome }}
       </button>
@@ -267,9 +268,7 @@ h1 {
   padding: 0;
 }
 
-.gira-piccolo:hover {
-  text-decoration: underline;
-}
+
 
 /* qui le frasi sono lunghe: la fascia scorre più piano che in homepage */
 .fascia-binario {
@@ -370,8 +369,19 @@ h1 {
   margin: 28px 0 0;
 }
 
-.approfondimento:hover .leggi {
-  text-decoration: underline;
+/* "Leggi": la sottolineatura si disegna quando passi su TUTTA la riga */
+.sottolinea-finta {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.5s var(--ease);
+}
+.approfondimento:hover .sottolinea-finta {
+  background-size: 100% 1px;
+}
+.approfondimento:hover .freccia {
+  translate: 6px 0;
 }
 
 /* IL VENTAGLIO: le 3 carte stanno una sopra l'altra (grid, tutte nella stessa cella)
@@ -477,4 +487,12 @@ button {
   .carta-ventaglio:nth-child(1) { translate: -80px 14px; }
   .carta-ventaglio:nth-child(3) { translate: 80px 14px; }
 }
+
+/* ── ANIMAZIONE D'APERTURA (sale e svela sono in style.css) ──
+   la carta si scopre dal basso, poi arrivano etichetta, numero romano e titolo */
+.carta        { animation: svela 1.3s var(--ease) 0.1s both; }
+.testi .etichetta { animation: sale var(--dur) var(--ease) 0.4s both; }
+.romano       { animation: sale var(--dur) var(--ease) 0.5s both; }
+.testi h1     { animation: sale var(--dur) var(--ease) 0.65s both; }
+.piede        { animation: sale var(--dur) var(--ease) 0.9s both; }
 </style>
