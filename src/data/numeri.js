@@ -119,10 +119,13 @@ export const numeri = [
         // 5. APPROFONDIMENTI
         approfondimenti: [
           {
-            id: 'bagatto-a1',
-            titolo: 'Titolo approfondimento 1',
-            sottotitolo: 'Sottotitolo',
-            anteprima: "Le prime righe dell'approfondimento, per incuriosire chi legge e invogliarlo a cliccare."
+            // rubrica "La carta": i dettagli con le ✦ sono in src/data/dettagli.js
+            id: 'bagatelle',
+            titolo: 'Bagatelle',
+            sottotitolo: 'La carta',
+            // TESTO PROVVISORIO: sostituiscilo con il tuo
+            anteprima: 'Il numero, l’infinito, la bacchetta, lo sguardo e gli oggetti sul tavolo. Guarda la carta da vicino, un dettaglio alla volta.',
+            fascia: ['Il numero uno', 'L’infinito', 'La bacchetta', 'Lo sguardo', 'La coppa', 'La moneta', 'La spada']
           },
           {
             id: 'bagatto-a2',

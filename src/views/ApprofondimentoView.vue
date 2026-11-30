@@ -18,6 +18,7 @@ import CartaDaVicino from '../components/approfondimenti/CartaDaVicino.vue'
 // CartaDaVicino è generico: lo usano tutti gli articoli della rubrica "La carta"
 const contenuti = {
   'volto-del-matto': CartaDaVicino,
+  'bagatelle': CartaDaVicino,
   'mazzo-colleoni': MazzoColleoni,
   'lettura-carte': LetturaCarte
 }
