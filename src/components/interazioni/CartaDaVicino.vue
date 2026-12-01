@@ -1,7 +1,7 @@
 <!--
   LA CARTA DA VICINO (rubrica "La carta")
-  Una carta grande con sopra delle stelline ✦.
-  Clicchi una ✦ → la carta si ingrandisce su quel dettaglio e accanto compare il testo.
+  Una carta grande, un po' storta come posata sul tavolo, con sopra dei piccoli cerchi numerati.
+  Clicchi un numero → la carta si raddrizza, si ingrandisce su quel dettaglio e accanto compare il testo.
   Con le frecce passi al dettaglio dopo o prima; "Carta intera" torna alla vista normale.
 
   Questo componente è GENERICO: serve per il Matto, per il Bagatto e per tutti i numeri.
@@ -11,12 +11,12 @@
   Com'è fatta "carta":
     immagine  → la carta da mostrare (il percorso dentro la cartella public)
     alt       → la descrizione della carta per chi non la vede (lettori di schermo)
-    zoom      → quanto si ingrandisce la carta quando clicchi una ✦ (2 = il doppio)
+    zoom      → quanto si ingrandisce la carta quando clicchi un numero (2 = il doppio)
     dettagli  → la lista dei punti, nell'ordine in cui le frecce li fanno scorrere
 
   Ogni dettaglio:
     titolo → il nome del dettaglio
-    x, y   → dove sta la ✦ sulla carta, in percentuale:
+    x, y   → dove sta il numero sulla carta, in percentuale:
              x = 0 è il bordo sinistro, x = 100 il bordo destro
              y = 0 è il bordo in alto,  y = 100 il bordo in basso
     testo  → il testo che compare accanto alla carta
@@ -132,7 +132,7 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
           :tabindex="attivo === null ? 0 : -1"
           @click="apri(i)"
         >
-          ✦
+          {{ i + 1 }}
         </button>
       </div>
     </div>
@@ -142,17 +142,23 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
       <!-- carta intera: un invito e l'elenco dei dettagli -->
       <template v-if="attivo === null">
         <p class="etichetta">La carta da vicino</p>
-        <p class="invito">Clicca una ✦ per guardare la carta da vicino.</p>
+        <p class="invito">Clicca un numero sulla carta per guardarla da vicino.</p>
+        <!-- l'indice dei dettagli, come il sommario di una rivista: numero, nome, puntini, fig. -->
         <ol class="elenco">
           <li v-for="(d, i) in dettagli" :key="d.titolo">
-            <button @click="apri(i)">{{ d.titolo }}</button>
+            <button @click="apri(i)">
+              <span class="numero">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="voce">{{ d.titolo }}</span>
+              <span class="puntini" aria-hidden="true"></span>
+              <span class="fig">fig. {{ i + 1 }}</span>
+            </button>
           </li>
         </ol>
       </template>
 
       <!-- un dettaglio aperto -->
       <template v-else>
-        <p class="etichetta">{{ contatore }}</p>
+        <p class="etichetta">fig. {{ attivo + 1 }} · {{ contatore }}</p>
         <!-- tabindex="-1": il titolo può ricevere il cursore della tastiera (lo usiamo in apri) -->
         <h2 ref="titolo" tabindex="-1">{{ dettaglio.titolo }}</h2>
         <p class="testo">
@@ -189,7 +195,14 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
 .cornice {
   overflow: hidden;         /* quando la carta si ingrandisce, non esce dalla cornice */
   border-radius: 14px;      /* gli stessi angoli arrotondati della carta */
-  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.45);
+  rotate: -2deg;            /* un po' storta, come posata sul tavolo */
+  transition: rotate 0.7s var(--ease);
+}
+
+/* quando guardi un dettaglio, la carta si raddrizza */
+.ingrandita .cornice {
+  rotate: 0deg;
 }
 
 .zoom {
@@ -202,20 +215,35 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
   width: 100%;
 }
 
-/* la stellina: un bottone rotondo, scuro, con la ✦ chiara */
+/* il punto da cliccare: un cerchio piccolo, pieno, con il numero.
+   Il colore è il bordeaux delle carte (--accento); se la pagina non ce l'ha, il nero */
 .stella {
   position: absolute;
-  translate: -50% -50%;     /* il centro della stellina cade esattamente su x, y */
+  translate: -50% -50%;     /* il centro del cerchio cade esattamente su x, y */
   width: 44px;              /* 44px: abbastanza grande da toccare col dito */
   height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--carta);
-  background: rgba(28, 26, 23, 0.7);
-  color: var(--carta);
-  font-size: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #FBF1DE;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
+  isolation: isolate;       /* così il cerchio (::before) resta dietro il numero ma sopra la carta */
   transition: scale 0.2s ease, opacity 0.3s ease;
+}
+
+/* il cerchio colorato si disegna dietro il numero (più piccolo del bottone, che resta comodo da toccare) */
+.stella::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--accento, var(--inchiostro));
+  box-shadow: 0 0 0 2px #FBF1DE;   /* un filo crema intorno, così si stacca dal disegno */
 }
 
 .stella:hover {
@@ -298,11 +326,44 @@ h2:focus {
   text-decoration: underline;
 }
 
-/* l'elenco dei dettagli, numerato da solo */
+/* l'elenco dei dettagli: come un sommario, con i numeri, i puntini e la fig. */
 .elenco {
+  list-style: none;
   margin: 0;
-  padding-left: 1.5em;
-  line-height: 1.6;
+  padding: 0;
+}
+
+.elenco li {
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.pannello .elenco button {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+}
+
+.elenco .numero {
+  font-family: var(--testi);
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accento, currentColor);
+}
+
+/* i puntini riempiono lo spazio tra il nome e la fig. */
+.elenco .puntini {
+  flex: 1;
+  border-bottom: 1px dotted currentColor;
+  opacity: 0.4;
+  translate: 0 -6px;
+}
+
+.elenco .fig {
+  font-size: 16px;
 }
 
 .comandi {

@@ -25,9 +25,12 @@ const introduzione = [
   'Nessuno dei tre aveva ragione. E tuttavia, uno dopo l’altro, cambiarono ciò che eravamo disposti a vedere.'
 ]
 
+// LA CITAZIONE GRANDE: la frase da cui nasce tutto l'articolo, scritta enorme, fuori dalla colonna
+const citazione = 'Il Matto porta un fagotto e non sappiamo cosa contenga.'
+
 // IL FAGOTTO: il paragrafo che lo presenta, e il fagotto chiuso da aprire
 const fagottoTesto = [
-  'Il Matto porta un fagotto e non sappiamo cosa contenga. È la carta di ciò che si intuisce prima di poterlo nominare: l’invisibile che cammina.',
+  'È la carta di ciò che si intuisce prima di poterlo nominare: l’invisibile che cammina.',
   'Nel tardo Settecento l’Europa illuminista credeva di aver acceso ogni angolo con la ragione. Tre figure andarono a cercare proprio ciò che la luce non toccava: un sapere sepolto, una forza che non si vede, una parte di noi che agisce senza permesso.'
 ]
 
@@ -108,10 +111,13 @@ const chiusa = 'È la stessa che attraversa i sogni, l’ipnosi, i simboli delle
 
 <template>
   <div class="articolo">
-    <!-- L'INTRODUZIONE -->
-    <section class="testo">
+    <!-- L'INTRODUZIONE: il primo paragrafo è l'attacco, più grande e con il capolettera -->
+    <section class="testo introduzione">
       <p v-for="(paragrafo, i) in introduzione" :key="'i' + i" v-reveal>{{ paragrafo }}</p>
     </section>
+
+    <!-- LA CITAZIONE GRANDE, fuori dalla colonna -->
+    <blockquote class="citazione" v-reveal>{{ citazione }}</blockquote>
 
     <!-- IL FAGOTTO: il paragrafo, poi l'interazione -->
     <section class="testo">
@@ -145,12 +151,42 @@ const chiusa = 'È la stessa che attraversa i sogni, l’ipnosi, i simboli delle
   margin: 0 0 1.1em;
 }
 
-/* il finale: la domanda in grande, in corsivo e color oro, come una citazione */
+/* L'ATTACCO: il primo paragrafo dell'articolo, in Cormorant e più grande */
+.introduzione p:first-child {
+  font-family: var(--titoli);
+  font-size: 27px;
+  line-height: 1.4;
+}
+
+/* il capolettera: la prima lettera grande, bordeaux, su tre righe */
+.introduzione p:first-child::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.05em 0.1em 0 0;
+  color: var(--accento, currentColor);
+}
+
+/* LA CITAZIONE: enorme, in corsivo, spostata a sinistra rispetto alla colonna del testo */
+.citazione {
+  max-width: 1000px;
+  margin: 60px auto 70px;
+  padding: 0 24px 0 8vw;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 1.05;
+  color: var(--accento, currentColor);
+}
+
+/* il finale: la domanda in grande, in corsivo, come una citazione.
+   Sul crema l'oro (#CDA36F) non si legge abbastanza: usiamo il bordeaux delle carte */
 .domanda {
   font-family: var(--titoli);
   font-style: italic;
   font-weight: 300;
-  color: #CDA36F;   /* oro */
+  color: var(--accento, #CDA36F);
   font-size: clamp(34px, 4.4vw, 56px);
   line-height: 1.15;
   margin: 0 0 32px;
@@ -167,6 +203,13 @@ const chiusa = 'È la stessa che attraversa i sogni, l’ipnosi, i simboli delle
   .testo {
     padding-top: 64px;
     font-size: 17px;
+  }
+  .introduzione p:first-child {
+    font-size: 22px;
+  }
+  .citazione {
+    padding-left: 24px;
+    margin: 40px auto 50px;
   }
 }
 </style>

@@ -5,6 +5,14 @@
 // I testi "Lorem ipsum..." sono segnaposto: sostituiscili con i tuoi.
 // ─────────────────────────────────────────────────────────────
 
+// IL RETRO DELLE TUE CARTE
+// Finché è vuoto (''), le carte coperte del sito hanno un dorso disegnato in codice
+// (ottanio a puntini con la zampa). Quando avrai disegnato il retro del tuo mazzo,
+// mettilo in public/carte/ e scrivi qui il percorso, es. '/carte/retro.png':
+// tutte le carte coperte useranno la tua immagine.
+// Esportalo con le stesse proporzioni delle altre carte (es. 894 × 1484 px, come matto.png).
+export const retroCarte = ''
+
 export const numeri = [
   {
     id: '00',
@@ -18,6 +26,15 @@ export const numeri = [
         colore: '#1E4E5A',   // Ottanio: il colore della pagina di questo lato
         sfumatura: '#14353D', // ottanio più scuro: la pagina sfuma verso questo colore in basso
         testo: '#FFFFFF',    // colore del testo sopra quello sfondo
+
+        // I COLORI DELLE PAGINE DEGLI ARTICOLI di questo lato:
+        // la pagina del numero resta ottanio, gli articoli diventano "pagine stampate" color crema
+        articoli: {
+          sfondo: '#FBF1DE',   // crema
+          testo: '#1E4E5A',    // ottanio
+          accento: '#4D1726',  // bordeaux, lo stesso delle tue carte (numeri, citazioni, dettagli)
+          inchiostro: '#040707' // il nero delle cornici delle tue carte
+        },
 
         // le frasi che scorrono sotto l'apertura, una dopo l'altra (puoi aggiungerne quante vuoi)
         fascia: [
@@ -43,22 +60,39 @@ export const numeri = [
           {
             // rubrica "La carta": il testo e le ✦ sono nel file dell'articolo in src/components/articoli/
             id: 'volto-del-matto',
+            rubrica: 'La carta',   // la rubrica, scritta in piccolo accanto al numero romano nel sommario
             titolo: 'Il volto del Matto',
             sottotitolo: 'La carta',
             // TESTO PROVVISORIO: sostituiscilo con il tuo
             anteprima: 'Lo zero, lo sguardo, il fagotto, il cane, il dirupo, il sole. Guarda la carta da vicino, un dettaglio alla volta.',
-            fascia: ['Lo zero', 'Lo sguardo', 'Il fagotto', 'Il cane', 'Il dirupo', 'Il sole']
+            fascia: ['Lo zero', 'Lo sguardo', 'Il fagotto', 'Il cane', 'Il dirupo', 'Il sole'],
+            // il ventaglio nel sommario: la tua carta del Matto in mezzo a due carte coperte
+            // (null = carta coperta; vedi LatoRivista.vue per tutte le possibilità)
+            ventaglio: [null, '/carte/matto.png', null],
+            // L'APERTURA: ogni articolo si apre con un DETTAGLIO della tua carta, ingrandito e tagliato.
+            // x, y = il punto della carta su cui ingrandire (in percentuale, come le stelline)
+            // zoom = quanto ingrandire; rotazione = quanto è storta la "finestra" (in gradi)
+            apertura: { immagine: '/carte/matto.png', x: 70, y: 27, zoom: 2.9, rotazione: 3, alt: 'Il muso del gatto nero, con lo sguardo rivolto in alto.' }
           },
           {
             // rubrica "L'approfondimento": i testi e le carte sono nel file dell'articolo in src/components/articoli/
             id: 'invisibile-umano',
+            rubrica: 'L’approfondimento',   // la rubrica, scritta in piccolo accanto al numero romano nel sommario
             titolo: 'L’invisibile umano',
             sottotitolo: 'de Gébelin · Mesmer · Freud',
             anteprima: 'Tre uomini che spostarono lo sguardo dell’Occidente: dalla cosa che si vede a quella che si muove sotto.',
-            fascia: ['de Gébelin', 'L’Egitto che non c’era', 'Mesmer', 'Il fluido che guarisce', 'Freud', 'La domanda che resta']
+            fascia: ['de Gébelin', 'L’Egitto che non c’era', 'Mesmer', 'Il fluido che guarisce', 'Freud', 'La domanda che resta'],
+            // il ventaglio nel sommario: le tre carte dell'articolo, nella cornice delle tue carte
+            ventaglio: [
+              { disegno: '/invisibile-umano/carta-gebelin.png', nome: 'de Gébelin', anno: '1781' },
+              { disegno: '/invisibile-umano/carta-mesmer.png', nome: 'Mesmer', anno: '1784' },
+              { disegno: '/invisibile-umano/carta-freud.png', nome: 'Freud', anno: '1885' }
+            ],
+            apertura: { immagine: '/carte/matto.png', x: 42, y: 37, zoom: 2.9, rotazione: -3, alt: 'Il fagotto del Matto, appeso al bastone.' }
           },
           {
             id: 'mazzo-colleoni',
+            rubrica: 'Speciale',   // la rubrica, scritta in piccolo accanto al numero romano nel sommario
             titolo: 'Il mazzo Colleoni',
             sottotitolo: 'Gli arcani dipinti a mano nel Quattrocento',
             anteprima: 'Uno dei mazzi di tarocchi più antichi giunti fino a noi, oggi diviso tra Bergamo e New York. Sfoglialo carta per carta: scopri dove è conservata ognuna e cosa rappresenta.',

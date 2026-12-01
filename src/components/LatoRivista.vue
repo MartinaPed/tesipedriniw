@@ -8,6 +8,8 @@ import { computed } from 'vue'
 import { publicAssetUrl } from '../utils/publicAssetUrl.js'
 import SitoFooter from './SitoFooter.vue'
 import VoceDizionario from './VoceDizionario.vue'
+import SegnoZampa from './SegnoZampa.vue'
+import { retroCarte } from '../data/numeri.js'
 
 const props = defineProps({
   numero: Object,   // il numero (es. Il Matto)
@@ -28,6 +30,26 @@ const altroLato = computed(() => (latoB.value ? props.numero.lati.A : props.nume
 // le frasi che scorrono: nei dati sono una lista [ ... ].
 // Se non ci sono, usiamo nome del numero e del lato.
 // Le ripetiamo finché sono almeno 8, così la fascia è sempre più larga dello schermo
+// i numeri romani, come quelli degli arcani: 1 → I, 2 → II...
+const romani = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
+// IL VENTAGLIO di un approfondimento: sempre 3 carte.
+// Nei dati (numeri.js, "ventaglio") ogni carta può essere:
+//   '/percorso.png'                    → un'immagine intera (es. una carta Colleoni, la tua carta del Matto)
+//   { disegno, nome, anno }            → un disegno dentro la cornice delle tue carte
+//   null                               → una carta coperta
+// Se il ventaglio non c'è, mostriamo 3 carte coperte.
+// Le carte coperte usano il RETRO DELLE TUE CARTE (retroCarte in numeri.js);
+// finché non c'è, usano il dorso disegnato in codice, con la zampa.
+function carteVentaglio(app) {
+  const lista = app.ventaglio || [null, null, null]
+  return lista.map((c) => {
+    if (c === null) return retroCarte ? { tipo: 'immagine', src: retroCarte } : { tipo: 'dorso' }
+    if (typeof c === 'string') return { tipo: 'immagine', src: c }
+    return { tipo: 'disegno', ...c }
+  })
+}
+
 const frasiFascia = computed(() => {
   const frasi = props.lato.fascia || [props.numero.nome + ' · ' + props.lato.nome]
   let lista = [...frasi]
@@ -44,7 +66,8 @@ const frasiFascia = computed(() => {
     :style="{
       background: `linear-gradient(to bottom, ${lato.colore}, ${lato.sfumatura || lato.colore})`,
       color: lato.testo,
-      '--sfondo': lato.colore
+      '--sfondo': lato.colore,
+      '--sfumatura': lato.sfumatura || lato.colore
     }"
   >
 
@@ -86,7 +109,8 @@ const frasiFascia = computed(() => {
     <div class="fascia con-linee" aria-hidden="true">
       <div class="fascia-binario" :key="lato.nome">
         <template v-for="copia in 2" :key="copia">
-          <span v-for="(frase, i) in frasiFascia" :key="copia + '-' + i">{{ frase }} ✦</span>
+          <!-- tra una frase e l'altra, la zampa (il segno di Arcanamente) -->
+          <span v-for="(frase, i) in frasiFascia" :key="copia + '-' + i">{{ frase }} <SegnoZampa class="zampa-fascia" /></span>
         </template>
       </div>
     </div>
@@ -100,7 +124,8 @@ const frasiFascia = computed(() => {
       </div>
     </section>
 
-    <!-- 4. APPROFONDIMENTI: uno per riga, con il numero 01, 02... -->
+    <!-- 4. APPROFONDIMENTI: uno per riga, numerati come gli arcani (I, II, III…).
+         Le righe si alternano: carte a destra, poi a sinistra, poi di nuovo a destra -->
     <section class="sezione">
       <h2 class="etichetta">Approfondimenti</h2>
 
@@ -110,25 +135,40 @@ const frasiFascia = computed(() => {
         :key="app.id"
         :to="'/numero/' + numero.id + '/' + app.id"
         class="approfondimento"
+        :class="{ rovescio: i % 2 === 1 }"
         v-reveal
       >
         <div class="testo-app">
-          <span class="indice">0{{ i + 1 }}</span>
+          <!-- il numero romano con, accanto, la rubrica in piccolo -->
+          <p class="indice">
+            <span class="romano-app">{{ romani[i] }}</span>
+            <!-- la rubrica (se non c'è, il sottotitolo) -->
+            <span class="rubrica">{{ app.rubrica || app.sottotitolo }}</span>
+          </p>
           <h3>{{ app.titolo }}</h3>
-          <p class="sottotitolo">{{ app.sottotitolo }}</p>
+          <!-- il sottotitolo in corsivo, solo se è diverso dalla rubrica -->
+          <p v-if="app.rubrica && app.sottotitolo !== app.rubrica" class="sottotitolo">{{ app.sottotitolo }}</p>
           <p class="anteprima">{{ app.anteprima }}</p>
           <p class="leggi"><span class="sottolinea-finta">Leggi</span> <span class="freccia">→</span></p>
         </div>
 
-        <!-- IL VENTAGLIO: 3 carte aperte a ventaglio.
-             Se nei dati ci sono le immagini (ventaglio), le mostriamo;
-             altrimenti 3 carte coperte con la stellina sul dorso -->
+        <!-- IL VENTAGLIO: 3 carte aperte a ventaglio (vedi carteVentaglio qui sopra) -->
         <div class="ventaglio" aria-hidden="true">
-          <template v-if="app.ventaglio">
-            <img v-for="src in app.ventaglio" :key="src" :src="publicAssetUrl(src)" alt="" class="carta-ventaglio" />
-          </template>
-          <template v-else>
-            <span v-for="n in 3" :key="n" class="carta-ventaglio coperta">✦</span>
+          <template v-for="(c, k) in carteVentaglio(app)" :key="k">
+            <!-- un'immagine intera -->
+            <img v-if="c.tipo === 'immagine'" :src="publicAssetUrl(c.src)" alt="" class="carta-ventaglio" />
+
+            <!-- un disegno nella cornice delle tue carte: anno in alto, nome in basso -->
+            <span v-else-if="c.tipo === 'disegno'" class="carta-ventaglio incorniciata">
+              <span class="cartiglio">{{ c.anno }}</span>
+              <span class="riquadro"><img :src="publicAssetUrl(c.disegno)" alt="" /></span>
+              <span class="nome-carta">{{ c.nome }}</span>
+            </span>
+
+            <!-- una carta coperta: il dorso del mazzo con la zampa -->
+            <span v-else class="carta-ventaglio incorniciata coperta">
+              <span class="dorso"><SegnoZampa /></span>
+            </span>
           </template>
         </div>
       </RouterLink>
@@ -275,6 +315,13 @@ h1 {
   animation-duration: 180s;
 }
 
+/* la zampa nella fascia: più piccola del testo */
+.zampa-fascia {
+  font-size: 0.55em;
+  margin-left: 18px;
+  vertical-align: 0.15em;
+}
+
 /* la fascia qui ha una riga sopra e una sotto */
 .con-linee {
   border-top: 1px solid currentColor;
@@ -325,20 +372,41 @@ h1 {
   gap: 40px;
 }
 
+/* una riga sì e una no: le carte passano a sinistra e il testo a destra */
+.approfondimento.rovescio {
+  flex-direction: row-reverse;
+}
+
+/* tra un approfondimento e l'altro, una riga sottile */
 .approfondimento + .approfondimento {
-  margin-top: 80px;
+  margin-top: 64px;
+  padding-top: 64px;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
 }
 
 .testo-app {
   max-width: 520px;
 }
 
+/* il numero romano, come gli arcani, con la rubrica accanto */
 .indice {
-  display: block;
-  font-weight: 200;
-  font-size: clamp(80px, 10vw, 140px);
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin: 0 0 20px;
+}
+
+.romano-app {
+  font-family: var(--titoli);
+  font-weight: 300;
+  font-size: clamp(56px, 6vw, 88px);
   line-height: 1;
-  margin-bottom: 28px;
+}
+
+.rubrica {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
 }
 
 .approfondimento h3 {
@@ -353,13 +421,13 @@ h1 {
   font-family: var(--titoli);
   font-style: italic;
   font-size: 24px;
-  margin: 12px 0 24px;
+  margin: 10px 0 0;
 }
 
 .anteprima {
   font-size: 17px;
   line-height: 1.6;
-  margin: 0;
+  margin: 24px 0 0;
 }
 
 .leggi {
@@ -414,15 +482,71 @@ h1 {
   .approfondimento:hover .carta-ventaglio:nth-child(3) { translate: 150px 30px;  rotate: 18deg; }
 }
 
-/* le carte coperte: colore scuro del lato, bordo sottile e stellina al centro */
-.coperta {
-  background: var(--sfondo);
-  filter: brightness(0.75);    /* un po' più scure dello sfondo */
-  border: 1px solid currentColor;
+/* LE CARTE CON LA CORNICE delle tue carte: bordo nero, pannello color carta */
+.incorniciata {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: #040707;
+}
+
+.riquadro {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40px;
+  padding: 26px 10px 10px;
+  border-radius: 4px;
+  background: #FCF3E0;
+  box-shadow: inset 0 0 0 1px #4D1726;   /* il filo bordeaux */
+}
+
+.riquadro img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* l'anno in alto, nel cartiglio, come il numero dei tuoi arcani */
+.cartiglio {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  padding: 0 10px;
+  border: 1px solid #040707;
+  border-radius: 6px;
+  background: #FCF3E0;
+  color: #040707;
+  font-family: var(--titoli);
+  font-size: 14px;
+}
+
+.nome-carta {
+  padding: 8px 0 2px;
+  text-align: center;
+  color: #FCF3E0;
+  font-family: var(--titoli);
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* LA CARTA COPERTA: il dorso del mazzo, ottanio scuro a puntini con la zampa al centro */
+.dorso {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #FCF3E0;
+  font-size: 30px;
+  background:
+    radial-gradient(circle, rgba(252, 243, 224, 0.16) 1.1px, transparent 1.5px) 0 0 / 12px 12px,
+    var(--sfumatura, var(--sfondo));
+  box-shadow: inset 0 0 0 1px rgba(252, 243, 224, 0.55), inset 0 0 0 6px var(--sfumatura, var(--sfondo)), inset 0 0 0 7px rgba(252, 243, 224, 0.3);
 }
 
 /* ── 5. PAROLE ── */
@@ -473,7 +597,8 @@ button {
     column-count: 1;        /* una colonna sola */
     margin-right: 0;
   }
-  .approfondimento {
+  .approfondimento,
+  .approfondimento.rovescio {
     flex-direction: column;   /* il ventaglio va sotto il testo */
     align-items: flex-start;
   }

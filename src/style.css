@@ -114,6 +114,12 @@ body {
   opacity: 1;
   translate: 0 0;
   scale: 1;
+}
+
+/* il "ritaglio" serve solo al tipo mask: sugli altri elementi taglierebbe
+   tutto quello che esce dai bordi (es. le carte del ventaglio, che sono storte
+   e sporgono), come se fossero chiuse dentro un riquadro */
+.js [data-reveal="mask"].is-visible {
   clip-path: inset(0 0 0 0);
 }
 
