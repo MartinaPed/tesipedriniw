@@ -13,8 +13,8 @@
 -->
 <script setup>
 import { ref, computed, nextTick } from 'vue'
-import { tarocchi, stese, PROBABILITA_ROVESCIATA } from '../../data/tarocchi.js'
-import { publicAssetUrl } from '../../utils/publicAssetUrl.js'
+import { tarocchi, stese, PROBABILITA_ROVESCIATA } from '../../../data/tarocchi.js'
+import { publicAssetUrl } from '../../../utils/publicAssetUrl.js'
 
 // mescola un mazzo: algoritmo di Fisher-Yates (scambia ogni carta con una a caso)
 function mescola(carte) {

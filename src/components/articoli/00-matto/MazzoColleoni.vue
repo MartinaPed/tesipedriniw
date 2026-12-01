@@ -7,8 +7,8 @@
 -->
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { carteColleoni } from '../../data/colleoni.js'
-import { publicAssetUrl } from '../../utils/publicAssetUrl.js'
+import { carteColleoni } from '../../../data/colleoni.js'
+import { publicAssetUrl } from '../../../utils/publicAssetUrl.js'
 
 // i tre numeri in alto: quanto è arrivato fino a noi del mazzo
 const numeriMazzo = [

@@ -37,17 +37,20 @@ Home (le 22 carte in fila) → pagina del numero, sempre dal lato A (carta grand
 | Un arcano al bar | Aviation | Hanky Panky | testo + foto del drink |
 | Intervista | Lazzarini (lato B) | Sibilla Cooman | lettura |
 
-**Componenti riutilizzabili**: la stessa interazione serve per tutti i numeri, cambiano solo i dati. Non duplicare componenti: rendili generici e metti i contenuti nei file di `src/data/`.
+**Un file per articolo, interazioni in comune**:
+- Ogni articolo ha il **suo componente** in `src/components/articoli/<numero>/` (es. `00-matto/IlVoltoDelMatto.vue`, `01-bagatto/Bagatelle.vue`). Dentro ci sono i suoi testi, i suoi dati (es. le ✦) e la sua impaginazione.
+- Le **interazioni** (es. `CartaDaVicino.vue`) stanno in `src/components/interazioni/`: sono generiche, non contengono testi e ricevono i dati dall'articolo con le props. Non duplicare mai il codice di un'interazione dentro un articolo.
+- Ogni nuovo articolo va aggiunto alla tabella `contenuti` in `src/views/ApprofondimentoView.vue`.
 
 ## Tecnica
 - **Vue 3 + Vite**, sempre `<script setup>` e CSS `scoped`.
 - Router con hash in `src/router/index.js`.
-- **I contenuti stanno in `src/data/`**, non nei componenti:
-  - `numeri.js`: numeri, lati, editoriali, articoli
+- **I contenuti condivisi stanno in `src/data/`** (i testi dei singoli articoli invece stanno nel loro componente):
+  - `numeri.js`: numeri, lati, editoriali e, per ogni articolo, solo id, titolo, sottotitolo, anteprima e fascia (per il sommario)
   - `glossario.js`: le parole inventate
   - `colleoni.js`: il mazzo Colleoni
   - `tarocchi.js`: le 22 carte e i significati per la lettura
-- Pagine in `src/views/`, componenti in `src/components/`, componenti degli articoli interattivi in `src/components/approfondimenti/`.
+- Pagine in `src/views/`, componenti in `src/components/`, articoli in `src/components/articoli/<numero>/`, interazioni generiche in `src/components/interazioni/`.
 - Le immagini sono in `public/`. Usa sempre l'helper `publicAssetUrl()` da `src/utils/publicAssetUrl.js` per i loro percorsi.
 - **Stile**: usa le variabili di `src/style.css` (`--carta`, `--inchiostro`, `--grigio`, `--titoli` = Cormorant Garamond, `--testi` = DM Sans). Ogni lato ha i suoi colori in `numeri.js` (`colore`, `sfumatura`, `testo`).
 - Ogni pagina deve funzionare anche **sul telefono** (390px).

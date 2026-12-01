@@ -5,18 +5,34 @@
   Con le frecce passi al dettaglio dopo o prima; "Carta intera" torna alla vista normale.
 
   Questo componente è GENERICO: serve per il Matto, per il Bagatto e per tutti i numeri.
-  I contenuti (immagine, posizione delle ✦, testi) stanno in src/data/dettagli.js.
+  Non contiene nessun testo: la carta da mostrare gliela passa l'articolo che lo usa,
+  così:   <CartaDaVicino :carta="carta" />
+
+  Com'è fatta "carta":
+    immagine  → la carta da mostrare (il percorso dentro la cartella public)
+    alt       → la descrizione della carta per chi non la vede (lettori di schermo)
+    zoom      → quanto si ingrandisce la carta quando clicchi una ✦ (2 = il doppio)
+    dettagli  → la lista dei punti, nell'ordine in cui le frecce li fanno scorrere
+
+  Ogni dettaglio:
+    titolo → il nome del dettaglio
+    x, y   → dove sta la ✦ sulla carta, in percentuale:
+             x = 0 è il bordo sinistro, x = 100 il bordo destro
+             y = 0 è il bordo in alto,  y = 100 il bordo in basso
+    testo  → il testo che compare accanto alla carta
+    parola → (facoltativo) una parola del glossario che compare nel testo:
+             diventa un link alla sua voce nel glossario.
+             Deve essere scritta uguale all'id della parola in glossario.js
 -->
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { carteDaVicino } from '../../data/dettagli.js'
 import { publicAssetUrl } from '../../utils/publicAssetUrl.js'
 
-// leggiamo l'id dell'articolo dall'indirizzo (es. /numero/00/volto-del-matto)
-// e prendiamo la carta giusta da dettagli.js
-const route = useRoute()
-const carta = computed(() => carteDaVicino[route.params.approfondimento])
+// "props" = i dati che il componente riceve da chi lo usa (qui: la carta)
+const props = defineProps({
+  carta: Object
+})
+const carta = computed(() => props.carta)
 const dettagli = computed(() => carta.value.dettagli)
 
 // il dettaglio aperto: un numero (0 = il primo) oppure null = carta intera

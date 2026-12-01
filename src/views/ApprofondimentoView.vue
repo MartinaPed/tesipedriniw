@@ -9,18 +9,24 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { numeri } from '../data/numeri.js'
 import SitoFooter from '../components/SitoFooter.vue'
-import MazzoColleoni from '../components/approfondimenti/MazzoColleoni.vue'
-import LetturaCarte from '../components/approfondimenti/LetturaCarte.vue'
-import CartaDaVicino from '../components/approfondimenti/CartaDaVicino.vue'
+// GLI ARTICOLI: ognuno ha il suo file, in una cartella per numero
+// (src/components/articoli/00-matto, 01-bagatto...)
+// N°00 Il Matto
+import IlVoltoDelMatto from '../components/articoli/00-matto/IlVoltoDelMatto.vue'
+import InvisibileUmano from '../components/articoli/00-matto/InvisibileUmano.vue'
+import MazzoColleoni from '../components/articoli/00-matto/MazzoColleoni.vue'
+import LetturaCarte from '../components/articoli/00-matto/LetturaCarte.vue'
+// N°01 Il Bagatto
+import Bagatelle from '../components/articoli/01-bagatto/Bagatelle.vue'
 
-// quale componente usare per ogni approfondimento
-// (quando ne crei uno nuovo, lo aggiungi qui)
-// CartaDaVicino è generico: lo usano tutti gli articoli della rubrica "La carta"
+// quale file usare per ogni articolo: a sinistra l'id che ha in numeri.js,
+// a destra il suo componente (quando ne crei uno nuovo, lo aggiungi qui e sopra)
 const contenuti = {
-  'volto-del-matto': CartaDaVicino,
-  'bagatelle': CartaDaVicino,
+  'volto-del-matto': IlVoltoDelMatto,
+  'invisibile-umano': InvisibileUmano,
   'mazzo-colleoni': MazzoColleoni,
-  'lettura-carte': LetturaCarte
+  'lettura-carte': LetturaCarte,
+  'bagatelle': Bagatelle
 }
 
 const route = useRoute()

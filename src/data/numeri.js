@@ -41,13 +41,21 @@ export const numeri = [
         // 5. APPROFONDIMENTI
         approfondimenti: [
           {
-            // rubrica "La carta": i dettagli con le ✦ sono in src/data/dettagli.js
+            // rubrica "La carta": il testo e le ✦ sono nel file dell'articolo in src/components/articoli/
             id: 'volto-del-matto',
             titolo: 'Il volto del Matto',
             sottotitolo: 'La carta',
             // TESTO PROVVISORIO: sostituiscilo con il tuo
             anteprima: 'Lo zero, lo sguardo, il fagotto, il cane, il dirupo, il sole. Guarda la carta da vicino, un dettaglio alla volta.',
             fascia: ['Lo zero', 'Lo sguardo', 'Il fagotto', 'Il cane', 'Il dirupo', 'Il sole']
+          },
+          {
+            // rubrica "L'approfondimento": i testi e le carte sono nel file dell'articolo in src/components/articoli/
+            id: 'invisibile-umano',
+            titolo: 'L’invisibile umano',
+            sottotitolo: 'de Gébelin · Mesmer · Freud',
+            anteprima: 'Tre uomini che spostarono lo sguardo dell’Occidente: dalla cosa che si vede a quella che si muove sotto.',
+            fascia: ['de Gébelin', 'L’Egitto che non c’era', 'Mesmer', 'Il fluido che guarisce', 'Freud', 'La domanda che resta']
           },
           {
             id: 'mazzo-colleoni',
@@ -119,7 +127,7 @@ export const numeri = [
         // 5. APPROFONDIMENTI
         approfondimenti: [
           {
-            // rubrica "La carta": i dettagli con le ✦ sono in src/data/dettagli.js
+            // rubrica "La carta": il testo e le ✦ sono nel file dell'articolo in src/components/articoli/
             id: 'bagatelle',
             titolo: 'Bagatelle',
             sottotitolo: 'La carta',
