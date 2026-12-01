@@ -3,13 +3,13 @@
   ARTICOLO: IL VOLTO DEL MATTO
 
   Tutto quello che riguarda questo articolo sta in questo file:
-  i testi dei dettagli, dove stanno le stelline ✦ e l'impaginazione.
+  i testi dei dettagli, dove stanno i numeri sulla carta e l'impaginazione.
   L'interazione (zoom, frecce, versione per telefono) invece è in comune
   con gli altri numeri: sta in src/components/interazioni/CartaDaVicino.vue
+  (la storia della carta nei secoli è un articolo a parte: StoriaDelMatto.vue)
 -->
 <script setup>
 import CartaDaVicino from '../../interazioni/CartaDaVicino.vue'
-
 // LA CARTA E I SUOI DETTAGLI
 // x, y = dove sta la ✦ sulla carta, in percentuale
 // (x = 0 bordo sinistro, x = 100 bordo destro; y = 0 in alto, y = 100 in basso)
@@ -69,6 +69,5 @@ const carta = {
 </script>
 
 <template>
-  <!-- qui puoi aggiungere il testo dell'articolo, prima o dopo la carta -->
   <CartaDaVicino :carta="carta" />
 </template>

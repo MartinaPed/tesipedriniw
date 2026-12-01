@@ -58,7 +58,20 @@ export const numeri = [
         // 5. APPROFONDIMENTI
         approfondimenti: [
           {
-            // rubrica "La carta": il testo e le ✦ sono nel file dell'articolo in src/components/articoli/
+            // rubrica "La storia": la linea del tempo, nel file StoriaDelMatto.vue
+            id: 'storia-del-matto',
+            rubrica: 'La storia',
+            titolo: 'Il Matto nei secoli',
+            sottotitolo: 'Dal 1450 a oggi',
+            anteprima: 'Dalla corte dei Visconti-Sforza al gatto nero di Arcanamente: otto carte lungo la stessa linea, per vedere come è cambiato il volto del Matto.',
+            fascia: ['1450 Visconti-Sforza', '1491 Sola Busca', '1701 Jean Dodal', '1760 Nicolas Conver', '1781 Court de Gébelin', '1889 Oswald Wirth', '1909 Rider-Waite-Smith', '2026 Arcanamente'],
+            // nel sommario: il Matto più antico, una carta coperta e il tuo Matto
+            ventaglio: ['/colleoni/matto.jpg', null, '/carte/matto.png'],
+            // l'apertura: un dettaglio della tua carta, il cane sul bordo del dirupo
+            apertura: { immagine: '/carte/matto.png', x: 24, y: 58, zoom: 2.6, rotazione: -2, alt: 'Il cane bianco sul bordo del dirupo.' }
+          },
+          {
+            // rubrica "La carta": il testo e i numeri sulla carta sono nel file dell'articolo in src/components/articoli/
             id: 'volto-del-matto',
             rubrica: 'La carta',   // la rubrica, scritta in piccolo accanto al numero romano nel sommario
             titolo: 'Il volto del Matto',
@@ -72,7 +85,7 @@ export const numeri = [
             // L'APERTURA: ogni articolo si apre con un DETTAGLIO della tua carta, ingrandito e tagliato.
             // x, y = il punto della carta su cui ingrandire (in percentuale, come le stelline)
             // zoom = quanto ingrandire; rotazione = quanto è storta la "finestra" (in gradi)
-            apertura: { immagine: '/carte/matto.png', x: 70, y: 27, zoom: 2.9, rotazione: 3, alt: 'Il muso del gatto nero, con lo sguardo rivolto in alto.' }
+            apertura: { immagine: '/carte/matto.png', x: 68, y: 34, zoom: 2.9, rotazione: 3, alt: 'Il muso del gatto nero, con lo sguardo rivolto in alto.' }
           },
           {
             // rubrica "L'approfondimento": i testi e le carte sono nel file dell'articolo in src/components/articoli/
@@ -99,7 +112,9 @@ export const numeri = [
             // le 3 carte del ventaglio accanto al titolo (senza "ventaglio" = 3 carte coperte)
             ventaglio: ['/colleoni/bagatto.jpg', '/colleoni/mondo.jpg', '/colleoni/matto.jpg'],
             // le frasi che scorrono nella pagina dell'approfondimento
-            fascia: ['Bonifacio Bembo', '1450–1480 circa', 'Dipinto per gli Sforza', 'The Morgan Library, New York', 'Accademia Carrara, Bergamo']
+            fascia: ['Bonifacio Bembo', '1450–1480 circa', 'Dipinto per gli Sforza', 'The Morgan Library, New York', 'Accademia Carrara, Bergamo'],
+            // l'apertura: un dettaglio del Matto del mazzo Colleoni (didascalia = la scritta sotto, facoltativa)
+            apertura: { immagine: '/colleoni/matto.jpg', x: 55, y: 14, zoom: 1.8, rotazione: 2, alt: 'Il volto del Matto del mazzo Colleoni, con le piume tra i capelli.', didascalia: 'Il Matto del mazzo Colleoni, dettaglio' }
           }
         ]
       },

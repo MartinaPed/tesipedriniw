@@ -14,6 +14,7 @@ import { publicAssetUrl } from '../utils/publicAssetUrl.js'
 // GLI ARTICOLI: ognuno ha il suo file, in una cartella per numero
 // (src/components/articoli/00-matto, 01-bagatto...)
 // N°00 Il Matto
+import StoriaDelMatto from '../components/articoli/00-matto/StoriaDelMatto.vue'
 import IlVoltoDelMatto from '../components/articoli/00-matto/IlVoltoDelMatto.vue'
 import InvisibileUmano from '../components/articoli/00-matto/InvisibileUmano.vue'
 import MazzoColleoni from '../components/articoli/00-matto/MazzoColleoni.vue'
@@ -24,6 +25,7 @@ import Bagatelle from '../components/articoli/01-bagatto/Bagatelle.vue'
 // quale file usare per ogni articolo: a sinistra l'id che ha in numeri.js,
 // a destra il suo componente (quando ne crei uno nuovo, lo aggiungi qui e sopra)
 const contenuti = {
+  'storia-del-matto': StoriaDelMatto,
   'volto-del-matto': IlVoltoDelMatto,
   'invisibile-umano': InvisibileUmano,
   'mazzo-colleoni': MazzoColleoni,
@@ -69,6 +71,8 @@ const stilePagina = computed(() => {
 // L'APERTURA CON IL DETTAGLIO DELLA CARTA (se c'è in numeri.js)
 const apertura = computed(() => approfondimento.value.apertura)
 const stileDettaglio = computed(() => ({
+  // object-position: quale parte della carta resta dentro la finestra (se la carta è più alta della finestra)
+  objectPosition: `${apertura.value.x}% ${apertura.value.y}%`,
   transformOrigin: `${apertura.value.x}% ${apertura.value.y}%`,
   transform: `scale(${apertura.value.zoom})`
 }))
@@ -140,7 +144,8 @@ const frasiFascia = computed(() => {
         <div class="finestra">
           <img :src="publicAssetUrl(apertura.immagine)" :alt="apertura.alt" :style="stileDettaglio" />
         </div>
-        <figcaption>fig. 0{{ indice }} · {{ numero.nome }}, dettaglio</figcaption>
+        <!-- la didascalia: quella scritta in numeri.js oppure, se non c'è, "Il Matto, dettaglio" -->
+        <figcaption>fig. 0{{ indice }} · {{ apertura.didascalia || numero.nome + ', dettaglio' }}</figcaption>
       </figure>
     </section>
 

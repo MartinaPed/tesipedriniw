@@ -10,6 +10,34 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { carteColleoni } from '../../../data/colleoni.js'
 import { publicAssetUrl } from '../../../utils/publicAssetUrl.js'
 
+// ── I TESTI DELL'ARTICOLO ──
+// ogni testo tra apostrofi è un paragrafo (dentro i testi usa sempre l'apostrofo ’)
+
+// l'attacco: il primo paragrafo è più grande e ha il capolettera
+const attacco = [
+  'A metà del Quattrocento, alla corte di Milano, Bonifacio Bembo dipinse per gli Sforza un mazzo di settantotto carte. Figure su fondo d’oro, abiti di broccato, stemmi di famiglia: un gioco da tenere in mano, prezioso come un codice miniato.',
+  'Ne sono arrivate fino a noi settantaquattro. Tra quelle perdute ci sono il Diavolo e la Torre. Le altre, nei secoli, hanno preso strade diverse: trentacinque sono a New York, alla Morgan Library, ventisei all’Accademia Carrara di Bergamo, e tredici sono rimaste alla famiglia Colleoni, da cui il mazzo prende il nome.'
+]
+
+// la citazione grande, fuori dalla colonna
+const citazione = 'Un mazzo che si riunisce solo per poco.'
+
+// il paragrafo dopo la citazione, che porta alla griglia
+const versoLaGriglia = 'Nella primavera del 2026, per la prima volta dopo più di un secolo, la Carrara le ha rimesse una accanto all’altra. Poi ogni carta è tornata al suo posto. Qui le trovate di nuovo tutte insieme: cliccate una carta per scoprire dove si trova oggi e cosa rappresenta.'
+
+// la chiusa: il Matto del Quattrocento accanto al Matto di Arcanamente
+const chiusa = {
+  titolo: 'Il Matto, cinque secoli fa',
+  testo: [
+    'Nel mazzo Colleoni il Matto è un mendicante scalzo, con le calze che gli scivolano sulle gambe e delle piume tra i capelli. Non è un’invenzione dei tarocchi: le piume e il bastone vengono dalla Stoltezza che Giotto dipinse nella Cappella degli Scrovegni, a Padova, intorno al 1305.',
+    'Oggi, nella carta di Arcanamente, il Matto è un gatto nero che cammina verso il dirupo con il suo fagotto. Il bastone è rimasto, tutto il resto è cambiato.'
+  ],
+  carte: [
+    { immagine: '/colleoni/matto.jpg', alt: 'Il Matto del mazzo Colleoni: un mendicante scalzo con un bastone e delle piume tra i capelli.', didascalia: 'fig. 1 · Il Matto, mazzo Colleoni, metà del Quattrocento. New York, Morgan Library' },
+    { immagine: '/carte/matto.png', alt: 'Il Matto di Arcanamente: un gatto nero con il fagotto cammina verso il dirupo.', didascalia: 'fig. 2 · Il Matto, mazzo di Arcanamente, 2026' }
+  ]
+}
+
 // i tre numeri in alto: quanto è arrivato fino a noi del mazzo
 const numeriMazzo = [
   { cifra: '74', testo: 'carte arrivate fino a noi, su 78' },
@@ -62,6 +90,18 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
 </script>
 
 <template>
+  <!-- L'ATTACCO: due paragrafi, il primo con il capolettera -->
+  <section class="testo attacco">
+    <p v-for="(paragrafo, i) in attacco" :key="'a' + i" v-reveal>{{ paragrafo }}</p>
+  </section>
+
+  <!-- LA CITAZIONE GRANDE, fuori dalla colonna -->
+  <blockquote class="citazione" v-reveal>{{ citazione }}</blockquote>
+
+  <section class="testo">
+    <p v-reveal>{{ versoLaGriglia }}</p>
+  </section>
+
   <!-- I NUMERI DEL MAZZO -->
   <div class="numeri">
     <div v-for="n in numeriMazzo" :key="n.testo" class="dato">
@@ -91,6 +131,20 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
         <span class="didascalia">{{ carta.romano }} · {{ carta.nome }}</span>
         <span class="citta">{{ citta(carta) }}</span>
       </button>
+    </div>
+  </section>
+
+  <!-- LA CHIUSA: il Matto del Quattrocento e il Matto di Arcanamente, uno accanto all'altro -->
+  <section class="chiusa">
+    <div class="due-matti">
+      <figure v-for="(c, i) in chiusa.carte" :key="c.immagine" class="matto" v-reveal="{ tipo: 'carta', ritardo: i * 150 }">
+        <img :src="publicAssetUrl(c.immagine)" :alt="c.alt" />
+        <figcaption>{{ c.didascalia }}</figcaption>
+      </figure>
+    </div>
+    <div class="testo-chiusa">
+      <h2>{{ chiusa.titolo }}</h2>
+      <p v-for="(paragrafo, i) in chiusa.testo" :key="'c' + i" v-reveal>{{ paragrafo }}</p>
     </div>
   </section>
 
@@ -170,9 +224,118 @@ onUnmounted(() => window.removeEventListener('keydown', tasto))
 }
 
 .cifra {
-  font-weight: 200;
+  font-family: var(--titoli);
+  font-weight: 300;
   font-size: clamp(64px, 8vw, 110px);
   line-height: 1;
+  color: var(--accento, currentColor);
+}
+
+/* ── IL TESTO DA LEGGERE: una colonna stretta al centro ── */
+.testo {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 100px 24px 0;
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.testo + .testo,
+.citazione + .testo {
+  padding-top: 0;
+}
+
+.testo p {
+  margin: 0 0 1.1em;
+}
+
+/* l'attacco: il primo paragrafo più grande, in Cormorant */
+.attacco p:first-child {
+  font-family: var(--titoli);
+  font-size: 27px;
+  line-height: 1.4;
+}
+
+/* il capolettera: la prima lettera grande, nel colore d'accento, su tre righe */
+.attacco p:first-child::first-letter {
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.05em 0.1em 0 0;
+  color: var(--accento, currentColor);
+}
+
+/* la citazione: enorme, in corsivo, spostata a sinistra rispetto al testo */
+.citazione {
+  max-width: 1000px;
+  margin: 60px auto 70px;
+  padding: 0 24px 0 8vw;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 1.05;
+  color: var(--accento, currentColor);
+}
+
+/* ── LA CHIUSA: i due Matti a sinistra, il testo a destra ── */
+.chiusa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  align-items: center;
+  gap: 80px;
+  padding: 40px 100px 140px;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.due-matti {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+  padding-top: 60px;
+}
+
+.matto {
+  margin: 0;
+  width: min(220px, 42%);
+}
+
+/* le due carte un po' storte, in direzioni diverse, come posate sul tavolo */
+.matto:first-child { rotate: -3deg; }
+.matto:last-child  { rotate: 2.5deg; margin-top: 48px; }
+
+.matto img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 22px 40px -16px rgba(0, 0, 0, 0.5);
+}
+
+.matto figcaption {
+  margin-top: 14px;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--accento, currentColor);
+}
+
+.testo-chiusa {
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.testo-chiusa h2 {
+  font-family: var(--titoli);
+  font-weight: 300;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  margin: 0 0 32px;
+}
+
+.testo-chiusa p {
+  margin: 0 0 1.1em;
 }
 
 /* ── LE CARTE ── */
@@ -401,6 +564,25 @@ dl {
 
 /* ── SCHERMI PICCOLI ── */
 @media (max-width: 900px) {
+  .testo {
+    padding-top: 64px;
+    font-size: 17px;
+  }
+  .attacco p:first-child {
+    font-size: 22px;
+  }
+  .citazione {
+    padding-left: 24px;
+    margin: 40px auto 50px;
+  }
+  .chiusa {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 24px 24px 100px;
+  }
+  .testo-chiusa {
+    font-size: 17px;
+  }
   .numeri {
     grid-template-columns: 1fr;
     gap: 24px;
