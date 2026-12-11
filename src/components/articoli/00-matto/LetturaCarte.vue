@@ -1,7 +1,10 @@
 <!--
   APPROFONDIMENTO: LA LETTURA DELLE CARTE
   Come funziona:
-    1. in alto scegli la stesa: carta singola o tre carte
+    0. si apre il sipario: la cartomante aspetta la tua domanda
+       (la scena è in interazioni/Cartomante.vue). Finché non premi
+       "Ho la mia domanda", il resto della lettura resta spento
+    1. scegli la stesa: carta singola o tre carte
     2. sotto c'è tutto il mazzo, coperto: clicchi le carte che vuoi
        (una per la carta singola, tre per le tre carte)
     3. le carte scelte escono dal mazzo e vanno al loro posto;
@@ -15,6 +18,7 @@
 import { ref, computed, nextTick } from 'vue'
 import { tarocchi, stese, PROBABILITA_ROVESCIATA } from '../../../data/tarocchi.js'
 import { publicAssetUrl } from '../../../utils/publicAssetUrl.js'
+import Cartomante from '../../interazioni/Cartomante.vue'
 
 // mescola un mazzo: algoritmo di Fisher-Yates (scambia ogni carta con una a caso)
 function mescola(carte) {
@@ -28,6 +32,24 @@ function mescola(carte) {
 
 // il mazzo sul tavolo: già mescolato appena si apre la pagina
 const mazzo = ref(mescola(tarocchi))
+
+// LA DOMANDA: chi legge la scrive (o la tiene a mente) e poi preme il bottone.
+// Non viene salvata da nessuna parte: resta solo in questa pagina.
+const domanda = ref('')
+const domandaFatta = ref(false)
+const mostraConsigli = ref(false)
+function faiDomanda() {
+  domanda.value = domanda.value.trim()
+  domandaFatta.value = true
+}
+function cambiaDomanda() {
+  domandaFatta.value = false
+  stesaScelta.value = null
+  pescate.value = []
+}
+
+// le carte che girano intorno alla cartomante: 14 a caso dal mazzo
+const carteOrbita = mescola(tarocchi).slice(0, 14).map((c) => c.immagine)
 
 // la stesa scelta (null = non ancora scelta)
 const stesaScelta = ref(null)
@@ -52,7 +74,7 @@ function giaPescata(carta) {
 
 // il testo che guida chi gioca
 const guida = computed(() => {
-  if (!stesaScelta.value) return 'Prima scegli la stesa, poi pesca le carte.'
+  if (!stesaScelta.value) return 'Prima scegli la stesa.'
   if (mancano.value === 0) return completa.value ? '' : 'Le carte si stanno girando…'
   if (mancano.value === 1 && pescate.value.length === 0) return 'Scegli una carta dal mazzo.'
   return mancano.value === 1 ? 'Scegli l’ultima carta.' : `Scegli ${mancano.value} carte dal mazzo.`
@@ -99,10 +121,47 @@ const tavolo = ref(null)
 <template>
   <div class="lettura">
 
-    <!-- 1. LA SCELTA DELLA STESA -->
-    <section class="sezione">
-      <h2 class="titolo"><span class="indice">01</span> Scegli la stesa</h2>
-      <p class="guida">Pensa alla tua domanda, poi scegli la stesa</p>
+    <!-- 0. LA CARTOMANTE E LA DOMANDA -->
+    <Cartomante :carte="carteOrbita" :ferma="domandaFatta">
+      <!-- prima: il campo per la domanda -->
+      <form v-if="!domandaFatta" class="domanda" @submit.prevent="faiDomanda">
+        <label for="domanda" class="invito-domanda">Prima di pescare, pensa a una domanda.</label>
+        <input
+          id="domanda"
+          v-model="domanda"
+          type="text"
+          maxlength="140"
+          autocomplete="off"
+          placeholder="Scrivila qui, oppure tienila per te"
+        />
+        <button type="submit" class="tasto-domanda">Ho la mia domanda</button>
+
+        <button type="button" class="consigli-apri" :aria-expanded="mostraConsigli" @click="mostraConsigli = !mostraConsigli">
+          Come si fa una buona domanda?
+        </button>
+        <ul v-if="mostraConsigli" class="consigli">
+          <li>Meglio una domanda aperta: <em>«Cosa devo capire di…»</em> funziona più di <em>«Succederà…?»</em></li>
+          <li>Parla di te, non di cosa pensano o fanno gli altri.</li>
+          <li>Una domanda per volta.</li>
+          <li>Per una risposta secca scegli la carta singola, per vedere come va una situazione le tre carte.</li>
+        </ul>
+      </form>
+
+      <!-- dopo: la domanda resta sul tavolo -->
+      <div v-else class="domanda fatta">
+        <p class="invito-domanda">La cartomante ti ascolta.</p>
+        <p v-if="domanda" class="domanda-scritta">«{{ domanda }}»</p>
+        <p class="ora">Ora scegli la stesa ↓</p>
+        <button type="button" class="consigli-apri" @click="cambiaDomanda">Cambia domanda</button>
+      </div>
+    </Cartomante>
+
+    <!-- 1. LA SCELTA DELLA STESA (spenta finché non c'è la domanda) -->
+    <section class="sezione" :class="{ spenta: !domandaFatta }" :inert="!domandaFatta">
+      <div class="testa-sezione">
+        <h2 class="titolo"><span class="indice">01</span> Scegli la stesa</h2>
+        <p class="guida">{{ domandaFatta ? 'Una carta o tre, a seconda della domanda.' : 'Prima fai la tua domanda alla cartomante.' }}</p>
+      </div>
 
       <div class="stese" role="group" aria-label="Scegli la stesa">
         <button
@@ -126,9 +185,11 @@ const tavolo = ref(null)
     </section>
 
     <!-- 2. IL MAZZO A VENTAGLIO, tutto coperto -->
-    <section class="sezione">
-      <h2 class="titolo"><span class="indice">02</span> Pesca dal mazzo</h2>
-      <p class="guida" aria-live="polite">{{ guida || 'Ecco la tua lettura.' }}</p>
+    <section class="sezione" :class="{ spenta: !stesaScelta }" :inert="!stesaScelta">
+      <div class="testa-sezione">
+        <h2 class="titolo"><span class="indice">02</span> Pesca dal mazzo</h2>
+        <p class="guida" aria-live="polite">{{ guida || 'Ecco la tua lettura.' }}</p>
+      </div>
 
       <!-- --i = la posizione della carta nel ventaglio (0, 1, 2...):
            lo stile la usa per calcolare quanto ruotarla -->
@@ -148,7 +209,11 @@ const tavolo = ref(null)
 
     <!-- 3. IL TAVOLO: le carte pescate, al loro posto (compare dopo aver scelto la stesa) -->
     <section v-if="stesaScelta" ref="tavolo" class="sezione">
-      <h2 class="titolo"><span class="indice">03</span> La lettura</h2>
+      <div class="testa-sezione">
+        <h2 class="titolo"><span class="indice">03</span> La lettura</h2>
+        <!-- la domanda torna sopra le carte, così le risposte si leggono accanto a lei -->
+        <p v-if="domanda" class="domanda-lettura">«{{ domanda }}»</p>
+      </div>
 
       <!-- con la carta singola la carta è più grande (classe "singola") -->
       <div class="tavolo" :class="{ singola: stesaScelta.id === 'singola' }">
@@ -198,7 +263,116 @@ const tavolo = ref(null)
 <style scoped>
 /* ── SEZIONI ── */
 .sezione {
-  padding: 110px 100px;
+  padding: 110px 5vw;
+  transition: opacity 0.6s;
+}
+
+/* una tappa non ancora raggiungibile: spenta */
+.sezione.spenta {
+  opacity: 0.28;
+}
+
+/* il titolo a sinistra, la guida (o la domanda) a destra */
+.testa-sezione {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 6vw;
+  align-items: end;
+}
+.testa-sezione .guida { margin: 0 0 6px; }
+
+/* ── LA DOMANDA, sul tavolo della cartomante ── */
+.domanda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.invito-domanda {
+  margin: 0;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.2;
+}
+.domanda input {
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, #FBF1DE 60%, transparent);
+  background: transparent;
+  color: inherit;
+  font-family: var(--titoli);
+  font-size: 22px;
+  text-align: center;
+}
+.domanda input::placeholder { color: color-mix(in srgb, #FBF1DE 50%, transparent); font-style: italic; }
+.domanda input:focus { outline: none; border-bottom-color: #CDA36F; }
+
+.tasto-domanda {
+  margin-top: 6px;
+  padding: 12px 28px;
+  border: 1px solid #CDA36F;
+  border-radius: 40px;
+  background: #CDA36F;
+  color: #3a0f1c;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.tasto-domanda:hover { background: transparent; color: #CDA36F; }
+
+.consigli-apri {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.domanda { position: relative; }
+/* i consigli: sul computer si aprono di lato, sul tavolo, senza spostare il resto */
+.consigli {
+  position: absolute;
+  left: calc(100% + 32px);
+  bottom: 0;
+  width: 270px;
+  margin: 0;
+  padding: 16px 20px;
+  list-style: none;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+}
+.consigli li + li { margin-top: 6px; }
+
+.domanda-scritta {
+  margin: 0;
+  font-family: var(--titoli);
+  font-size: clamp(24px, 2.4vw, 32px);
+  color: #CDA36F;
+}
+.ora {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* la domanda sopra la lettura */
+.domanda-lettura {
+  margin: 0 0 6px;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-size: clamp(24px, 2.4vw, 34px);
+  color: var(--accento, #CDA36F);
 }
 
 .sezione + .sezione {
@@ -569,11 +743,24 @@ const tavolo = ref(null)
   }
 }
 
+/* sugli schermi più stretti i consigli si aprono sotto, al loro posto */
+@media (max-width: 1299px) {
+  .consigli {
+    position: static;
+    width: auto;
+  }
+}
+
 /* ── SCHERMI PICCOLI ── */
 @media (max-width: 900px) {
   .sezione {
-    padding: 80px 24px;
+    padding: 80px 22px;
   }
+  .testa-sezione {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
   .stese {
     grid-template-columns: 1fr;
   }

@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // IL MAZZO PER LA LETTURA DELLE CARTE
-// I 22 arcani maggiori, con il significato DRITTO e ROVESCIATO.
+// Tutte le 78 carte: i 22 arcani maggiori (qui sotto) e i 56 arcani minori
+// (in minori.js), con il significato DRITTO e ROVESCIATO.
 // I significati sono una prima versione: rileggili e correggili.
 //
 //   immagine   → la tua carta disegnata, es. '/carte/matto.png'
@@ -9,7 +10,10 @@
 //   rovesciato → cosa dice quando esce capovolta
 // ─────────────────────────────────────────────────────────────
 
-export const tarocchi = [
+import { minori } from './minori.js'
+
+// I 22 ARCANI MAGGIORI
+const maggiori = [
   {
     id: 'matto', romano: '0', nome: 'Il Matto', immagine: '/carte/matto.png',
     dritto: 'L’inizio, il salto, la fiducia. È il momento di partire senza sapere tutto: la strada si chiarisce solo camminando.',
@@ -121,6 +125,9 @@ export const tarocchi = [
     rovesciato: 'Qualcosa resta incompiuto. Manca l’ultimo passo per chiudere il cerchio.'
   }
 ]
+
+// IL MAZZO COMPLETO: 22 maggiori + 56 minori = 78 carte
+export const tarocchi = [...maggiori, ...minori]
 
 // ─────────────────────────────────────────────────────────────
 // LE STESE (i testi vengono dall'articolo "Le stese" della rivista)
