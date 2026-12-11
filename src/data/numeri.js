@@ -161,6 +161,17 @@ export const numeri = [
             sottotitolo: 'Il primo passo del Viandante',
             anteprima: 'Pesca le tue carte e lasciati leggere dal Matto.',
             fascia: ['Pensa alla tua domanda', 'Scegli la stesa', 'Pesca dal mazzo', 'Lascia che le carte si girino', 'Leggi']
+          },
+          {
+            // rubrica "Il rovescio": la carta si capovolge, nel file MattoRovesciato.vue
+            id: 'matto-rovesciato',
+            rubrica: 'Il rovescio',
+            titolo: 'Il Matto rovesciato',
+            sottotitolo: 'Ciò che il viandante non guarda',
+            anteprima: 'Una carta rovesciata non è un’altra carta.',
+            fascia: ['Parte perché scappa', 'Non sa costruirne una', 'L’istinto si fa cecità', 'Il cane morde davvero', 'Guarda cosa stai fuggendo'],
+            // nel sommario: la tua carta del Matto a testa in giù, tra due carte coperte
+            ventaglio: [null, { immagine: '/carte/matto.png', capovolta: true }, null]
           }
         ]
       }

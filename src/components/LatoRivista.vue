@@ -37,6 +37,7 @@ const romani = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 // Nei dati (numeri.js, "ventaglio") ogni carta può essere:
 //   '/percorso.png'                    → un'immagine intera (es. una carta Colleoni, la tua carta del Matto)
 //   { disegno, nome, anno }            → un disegno dentro la cornice delle tue carte
+//   { immagine, capovolta: true }      → un'immagine intera, a testa in giù
 //   null                               → una carta coperta
 // Se il ventaglio non c'è, mostriamo 3 carte coperte.
 // Le carte coperte usano il RETRO DELLE TUE CARTE (retroCarte in numeri.js);
@@ -46,6 +47,7 @@ function carteVentaglio(app) {
   return lista.map((c) => {
     if (c === null) return retroCarte ? { tipo: 'immagine', src: retroCarte } : { tipo: 'dorso' }
     if (typeof c === 'string') return { tipo: 'immagine', src: c }
+    if (c.immagine) return { tipo: 'immagine', src: c.immagine, capovolta: c.capovolta }
     return { tipo: 'disegno', ...c }
   })
 }
@@ -156,7 +158,7 @@ const frasiFascia = computed(() => {
         <div class="ventaglio" aria-hidden="true">
           <template v-for="(c, k) in carteVentaglio(app)" :key="k">
             <!-- un'immagine intera -->
-            <img v-if="c.tipo === 'immagine'" :src="publicAssetUrl(c.src)" alt="" class="carta-ventaglio" />
+            <img v-if="c.tipo === 'immagine'" :src="publicAssetUrl(c.src)" alt="" class="carta-ventaglio" :class="{ 'a-testa-in-giu': c.capovolta }" />
 
             <!-- un disegno nella cornice delle tue carte: anno in alto, nome in basso -->
             <span v-else-if="c.tipo === 'disegno'" class="carta-ventaglio incorniciata">
@@ -475,6 +477,9 @@ h1 {
 .carta-ventaglio:nth-child(1) { translate: -110px 20px; rotate: -12deg; }
 .carta-ventaglio:nth-child(2) { translate: 0 0;         rotate: 0deg; }
 .carta-ventaglio:nth-child(3) { translate: 110px 20px;  rotate: 12deg; }
+
+/* una carta a testa in giù (es. il Matto rovesciato) */
+.carta-ventaglio.a-testa-in-giu { scale: -1; }
 
 /* passandoci sopra, il ventaglio si apre un po' di più */
 @media (hover: hover) {

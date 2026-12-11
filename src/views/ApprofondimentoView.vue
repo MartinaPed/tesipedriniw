@@ -20,6 +20,7 @@ import IlVoltoDelMatto from '../components/articoli/00-matto/IlVoltoDelMatto.vue
 import InvisibileUmano from '../components/articoli/00-matto/InvisibileUmano.vue'
 import MazzoColleoni from '../components/articoli/00-matto/MazzoColleoni.vue'
 import LetturaCarte from '../components/articoli/00-matto/LetturaCarte.vue'
+import MattoRovesciato from '../components/articoli/00-matto/MattoRovesciato.vue'
 // N°01 Il Bagatto
 import Bagatelle from '../components/articoli/01-bagatto/Bagatelle.vue'
 
@@ -32,6 +33,7 @@ const contenuti = {
   'invisibile-umano': InvisibileUmano,
   'mazzo-colleoni': MazzoColleoni,
   'lettura-carte': LetturaCarte,
+  'matto-rovesciato': MattoRovesciato,
   'bagatelle': Bagatelle
 }
 

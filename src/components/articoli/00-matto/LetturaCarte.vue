@@ -179,6 +179,10 @@ const tavolo = ref(null)
               <p class="titolo-carta">{{ pescate[i].carta.nome }}</p>
               <span v-if="pescate[i].rovesciata" class="rovesciata">rovesciata</span>
               <p>{{ pescate[i].rovesciata ? pescate[i].carta.rovesciato : pescate[i].carta.dritto }}</p>
+              <!-- se esce rovesciata, il collegamento all'articolo sul Matto rovesciato -->
+              <RouterLink v-if="pescate[i].rovesciata" to="/numero/00/matto-rovesciato" class="cosa-vuol-dire">
+                Cosa vuol dire quando esce rovesciata? →
+              </RouterLink>
             </div>
           </Transition>
         </div>
@@ -498,6 +502,16 @@ const tavolo = ref(null)
   line-height: 1;
   margin: 0 0 4px;
 }
+
+.cosa-vuol-dire {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: inherit;
+  opacity: 0.85;
+  text-underline-offset: 3px;
+}
+.cosa-vuol-dire:hover { opacity: 1; }
 
 .rovesciata {
   display: inline-block;
