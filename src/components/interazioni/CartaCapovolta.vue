@@ -1,268 +1,263 @@
 <!--
-  INTERAZIONE: LA CARTA CAPOVOLTA
+  INTERAZIONE: LA CARTA A DUE TESTE
   (usata nel Matto rovesciato, ma vale per qualsiasi arcano)
 
-  A sinistra la carta, con il bottone "Capovolgi".
-  A destra le coppie di frasi: ogni coppia ha una frase DRITTA e una ROVESCIATA.
-  La frase del verso attivo si legge in grande; l'altra resta lì, piccola e
-  letteralmente a testa in giù. Capovolgendo la carta le due si scambiano,
-  e sotto la frase rovesciata si apre il seguito del testo.
+  Ogni coppia di frasi è una carta grande che si legge dai due versi,
+  come le carte da gioco "a due teste": in alto la frase dritta,
+  in basso la stessa idea rovesciata, scritta a testa in giù.
+  Scorrendo la pagina la carta gira di 180°: la frase in ombra
+  viene su e diventa leggibile, quella dritta finisce capovolta.
+  Poi, sotto la carta, compare il seguito del testo.
 
-  Il testo è lo stesso: cambia solo il verso da cui lo guardi.
+  Il testo non dice "dritto" o "rovesciato": lo dice il verso della carta.
 
   Props:
-    carta   → { immagine, alt }
-    coppie  → [{ tema, dritto, rovescio, seguito: ['paragrafo', ...] }]
+    coppie → [{ tema, dritto, rovescio, seguito: ['paragrafo', ...] }]
 -->
 <script setup>
-import { ref } from 'vue'
-import { publicAssetUrl } from '../../utils/publicAssetUrl.js'
+import { ref, onMounted, onUnmounted } from 'vue'
+import SegnoZampa from '../SegnoZampa.vue'
 
-defineProps({
-  carta: { type: Object, required: true },
+const props = defineProps({
   coppie: { type: Array, required: true }
 })
 
-// false = la carta è dritta, true = è rovesciata
-const rovescio = ref(false)
-
 const romani = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+
+// i blocchi della pagina (uno per coppia) e il loro avanzamento: 0 → 1
+const blocchi = ref([])
+const avanzamento = ref(props.coppie.map(() => 0))
+
+// chi preferisce meno movimento vede le coppie ferme, già lette dai due lati
+const fermo = ref(false)
+
+// da 0 a 1 tra due punti dell'avanzamento
+const tra = (p, da, a) => Math.min(Math.max((p - da) / (a - da), 0), 1)
+// un movimento morbido, lento all'inizio e alla fine
+const morbido = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+
+// LA CARTA: ferma per leggere la frase dritta, poi gira, poi ferma sul rovescio
+function giro(i) {
+  return morbido(tra(avanzamento.value[i], 0.3, 0.62)) * 180
+}
+// il seguito compare quando la carta ha finito di girare
+function seguito(i) {
+  return tra(avanzamento.value[i], 0.6, 0.72)
+}
+
+let inAttesa = false
+function aggiorna() {
+  if (inAttesa) return
+  inAttesa = true
+  requestAnimationFrame(() => {
+    avanzamento.value = blocchi.value.map((b) => {
+      const r = b.getBoundingClientRect()
+      const corsa = r.height - window.innerHeight
+      return corsa > 0 ? tra(-r.top, 0, corsa) : 0
+    })
+    inAttesa = false
+  })
+}
+
+onMounted(() => {
+  fermo.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.addEventListener('scroll', aggiorna, { passive: true })
+  window.addEventListener('resize', aggiorna)
+  aggiorna()
+})
+onUnmounted(() => {
+  window.removeEventListener('scroll', aggiorna)
+  window.removeEventListener('resize', aggiorna)
+})
 </script>
 
 <template>
-  <section class="capovolta" :class="{ rovescio }">
-    <!-- L'OMBRA: quando la carta si rovescia, la pagina si scurisce un poco -->
-    <div class="ombra" aria-hidden="true"></div>
+  <div class="due-teste" :class="{ fermo }">
+    <section
+      v-for="(c, i) in coppie"
+      :key="i"
+      ref="blocchi"
+      class="blocco"
+      :style="{ '--ombra': fermo ? 0 : tra(avanzamento[i], 0.3, 0.62) }"
+    >
+      <div class="palco">
+        <!-- LA CARTA: ruota di "giro" gradi mentre scorri -->
+        <div class="carta" :style="{ rotate: (fermo ? 0 : giro(i)) + 'deg' }">
+          <!-- gli indici negli angoli, come nelle carte da gioco: uno dritto, uno capovolto -->
+          <span class="indice alto">{{ romani[i] }}<small>{{ c.tema }}</small></span>
+          <span class="indice basso">{{ romani[i] }}<small>{{ c.tema }}</small></span>
 
-    <!-- LA CARTA E IL BOTTONE (resta ferma mentre leggi le coppie) -->
-    <div class="palco">
-      <figure class="carta">
-        <img :src="publicAssetUrl(carta.immagine)" :alt="carta.alt" />
-      </figure>
+          <p class="testa dritta">{{ c.dritto }}</p>
 
-      <div class="comandi">
-        <p class="verso" aria-live="polite">{{ rovescio ? 'Rovesciato' : 'Dritto' }}</p>
-        <button class="tasto" :aria-pressed="rovescio" @click="rovescio = !rovescio">
-          <!-- due frecce che girano: il disegno del gesto -->
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 9a7 7 0 0 1 12.5-3.2M19 15a7 7 0 0 1-12.5 3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            <path d="M18.5 2.5v3.8h-3.8M5.5 21.5v-3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          {{ rovescio ? 'Rimetti dritta' : 'Capovolgi' }}
-        </button>
-      </div>
-    </div>
-
-    <!-- LE COPPIE DI FRASI -->
-    <ol class="coppie">
-      <li v-for="(c, i) in coppie" :key="i" class="coppia" v-reveal>
-        <p class="tema">{{ romani[i] }} · {{ c.tema }}</p>
-
-        <div class="frasi">
-          <p class="frase dritto" :aria-hidden="rovescio">{{ c.dritto }}</p>
-          <p class="frase rovescio" :aria-hidden="!rovescio">{{ c.rovescio }}</p>
-        </div>
-
-        <!-- il seguito si apre solo dal lato rovesciato -->
-        <div class="seguito" :aria-hidden="!rovescio">
-          <div>
-            <p v-for="(p, k) in c.seguito" :key="k">{{ p }}</p>
+          <div class="cintura" aria-hidden="true">
+            <span></span><SegnoZampa class="zampa" /><span></span>
           </div>
+
+          <p class="testa capovolta">{{ c.rovescio }}</p>
         </div>
-      </li>
-    </ol>
-  </section>
+
+        <!-- il seguito, sotto la carta, quando è girata -->
+        <div class="seguito" :style="{ opacity: fermo ? 1 : seguito(i), translate: fermo ? '0' : `0 ${(1 - seguito(i)) * 14}px` }">
+          <p v-for="(p, k) in c.seguito" :key="k">{{ p }}</p>
+        </div>
+
+        <p v-if="i === 0 && !fermo" class="invito" :style="{ opacity: 1 - tra(avanzamento[0], 0.05, 0.25) }">
+          Scorri: la carta si capovolge
+        </p>
+      </div>
+    </section>
+  </div>
 </template>
 
 <style scoped>
-.capovolta {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(220px, 300px) minmax(0, 640px);
-  justify-content: center;
-  gap: 7vw;
-  padding: 40px 5vw 80px;
+/* ogni coppia occupa più di uno schermo: lo spazio per leggere, girare, leggere */
+.due-teste {
+  overflow-x: clip;   /* mentre gira, la carta non deve allargare la pagina */
 }
 
-/* l'ombra che cala sulla pagina quando la carta è rovesciata */
-.ombra {
+.blocco {
+  position: relative;
+  height: 260vh;
+}
+
+/* l'ombra: scende sulla pagina mentre la carta si rovescia */
+.blocco::before {
+  content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 30% 40%, transparent 10%, rgba(0, 0, 0, 0.35) 75%);
-  opacity: 0;
-  transition: opacity 1.2s var(--ease, ease);
+  background: rgba(0, 0, 0, 0.28);
+  opacity: var(--ombra, 0);
+  -webkit-mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
   pointer-events: none;
-  /* l'ombra sfuma in alto e in basso, così non ha un bordo netto */
-  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
 }
-.rovescio .ombra { opacity: 1; }
 
-/* ── LA CARTA ── */
 .palco {
   position: sticky;
-  top: 14vh;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 26px;
-  z-index: 1;
-}
-
-.carta {
-  margin: 0;
-  width: 100%;
-  max-width: 260px;
-  rotate: -2deg;
-  transition: rotate 1.1s cubic-bezier(0.6, -0.25, 0.3, 1.3);
-}
-.carta img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.45));
-}
-.rovescio .carta { rotate: 178deg; }
-
-.comandi {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.verso {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--accento, #CDA36F);
-}
-
-.tasto {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 24px;
-  border: 1px solid currentColor;
-  border-radius: 40px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 15px;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  transition: background var(--dur, 0.3s), color var(--dur, 0.3s);
-}
-.tasto svg {
-  width: 20px;
-  height: 20px;
-  transition: rotate 0.8s var(--ease, ease);
-}
-.tasto:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
-.tasto:hover svg { rotate: 180deg; }
-.tasto:focus-visible { outline: 2px solid var(--accento, #CDA36F); outline-offset: 4px; }
-
-/* ── LE COPPIE ── */
-.coppie {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-
-.coppia {
-  padding: 34px 0 30px;
-  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-}
-
-.tema {
-  margin: 0 0 18px;
-  font-size: 11px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--accento, #CDA36F);
-}
-
-.frasi {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* tutte e due le frasi: di base quella "spenta", piccola e a testa in giù */
-.frase {
-  margin: 0;
-  font-family: var(--titoli);
-  font-weight: 300;
-  font-size: 18px;
-  line-height: 1.3;
-  opacity: 0.32;
-  rotate: 180deg;
-  transform-origin: center;
-  transition:
-    rotate 0.9s var(--ease, ease),
-    opacity 0.9s var(--ease, ease),
-    font-size 0.6s var(--ease, ease);
-}
-
-/* la frase del verso attivo: dritta, grande, in corsivo */
-.capovolta:not(.rovescio) .dritto,
-.rovescio .frase.rovescio {
-  font-size: clamp(26px, 2.6vw, 36px);
-  font-style: italic;
-  opacity: 1;
-  rotate: 0deg;
-}
-
-/* la frase attiva sta sempre sopra, quella spenta sotto */
-.rovescio .frase.rovescio { order: -1; }
-
-/* IL SEGUITO: chiuso finché la carta è dritta (si apre con grid-template-rows da 0 a 1) */
-.seguito {
+  top: 0;
+  height: 100vh;
   display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.8s var(--ease, ease), opacity 0.8s var(--ease, ease);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 6vw;
+  align-items: center;
+  padding: 0 5vw;
 }
-.seguito > div { overflow: hidden; }
-.seguito p {
-  margin: 18px 0 0;
-  font-size: 18px;
+.carta { justify-self: center; }
+
+/* ── LA CARTA A DUE TESTE ── */
+.carta {
+  position: relative;
+  /* in verticale, con le proporzioni di una carta */
+  height: min(62vh, 640px);
+  aspect-ratio: 5 / 8;
+  max-width: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  padding: 0 40px;
+  border: 10px solid var(--cornice, #040707);
+  border-radius: 20px;
+  background: #FBF1DE;
+  color: var(--sfondo, #80246F);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* le due frasi: una per metà carta */
+.testa {
+  margin: 0;
+  align-self: center;
+  text-align: center;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.capovolta { rotate: 180deg; }
+
+/* la cintura: la linea che divide le due teste, con la zampa */
+.cintura {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cintura span {
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.zampa {
+  font-size: 20px;
+  opacity: 0.7;
+}
+
+/* gli indici negli angoli */
+.indice {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--titoli);
+  font-size: 26px;
+  line-height: 1;
+}
+.indice small {
+  margin-top: 6px;
+  font-family: var(--testi);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+.indice.alto { top: 14px; left: 14px; }
+.indice.basso { bottom: 14px; right: 14px; rotate: 180deg; }
+
+/* ── IL SEGUITO ── */
+.seguito {
+  max-width: 640px;
+  font-size: 20px;
   line-height: 1.7;
 }
-.rovescio .seguito {
-  grid-template-rows: 1fr;
-  opacity: 1;
+.seguito p { margin: 0 0 0.6em; }
+
+.invito {
+  position: absolute;
+  bottom: 5vh;
+  left: 5vw;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.7;
 }
 
-/* ── TELEFONO: la carta diventa una striscia ferma in alto ── */
+/* ── TELEFONO ── */
 @media (max-width: 800px) {
-  .capovolta {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 0 20px 60px;
+  .carta {
+    height: 52vh;
+    padding: 0 28px;
+    border-width: 7px;
+    border-radius: 16px;
   }
+  .indice { font-size: 20px; }
+  .indice.alto { top: 10px; left: 9px; }
+  .indice.basso { bottom: 10px; right: 9px; }
+  .testa { font-size: 21px; }
   .palco {
-    top: 0;
-    flex-direction: row;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
-    gap: 22px;
-    padding: 14px 0;
-    margin: 0 -20px;
-    background: color-mix(in srgb, var(--sfondo, #80246F) 88%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+    gap: 20px;
+    padding: 0 20px;
   }
-  .carta { width: 64px; }
-  .comandi { align-items: flex-start; gap: 8px; }
-  .tasto { padding: 10px 18px; font-size: 14px; }
-  .seguito p { font-size: 17px; }
+  .seguito { font-size: 15px; min-height: 9em; }
+  .invito { left: 0; right: 0; text-align: center; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .carta, .frase, .seguito, .ombra, .tasto svg { transition: none; }
-}
+/* ── MENO MOVIMENTO: le carte non girano, si leggono tutte e due le frasi dritte ── */
+.fermo .blocco { height: auto; padding: 50px 0; }
+.fermo .palco { position: static; height: auto; }
+.fermo .capovolta { rotate: 0deg; }
 </style>

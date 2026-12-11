@@ -24,38 +24,40 @@ const introduzione = [
   'Tutto ciò che dritto lo rende luminoso, la libertà, il passo verso l’ignoto, il non avere dimora, girato di sotto rivela il suo prezzo. Il rovescio non smentisce l’archetipo. Lo mostra dove non arriva la luce.'
 ]
 
-// 1. L'OMBRA DEL VIANDANTE: la carta e le quattro coppie
+// la tua carta del Matto (serve più sotto: sul tavolo e nel finale)
 const carta = { immagine: '/carte/matto.png', alt: 'La carta del Matto di Arcanamente.' }
 
+// 1. L'OMBRA DEL VIANDANTE: le quattro carte a due teste
+// dritto = la testa in alto, rovescio = la testa in basso (a testa in giù)
 const coppie = [
   {
     tema: 'La strada',
-    dritto: 'Dritto, il Matto parte perché si fida.',
-    rovescio: 'Rovesciato, parte perché scappa.',
+    dritto: 'Parte perché si fida.',
+    rovescio: 'Parte perché scappa.',
     seguito: [
       'È la stessa strada, ma percorsa per la ragione opposta: non verso qualcosa, ma via da qualcosa che non vuole affrontare. La libertà si fa fuga, il cammino diventa un modo per non restare mai abbastanza a lungo da dover rispondere di sé.'
     ]
   },
   {
     tema: 'La dimora',
-    dritto: 'Dritto, non ha dimora perché tutto il mondo è casa sua.',
-    rovescio: 'Rovesciato, non ha dimora perché non sa costruirne una.',
+    dritto: 'Non ha dimora perché tutto il mondo è casa sua.',
+    rovescio: 'Non ha dimora perché non sa costruirne una.',
     seguito: [
       'Ogni volta che qualcosa comincia a mettere radici, riparte. Ciò che sembrava leggerezza si scopre incapacità di fermarsi, e il viandante eterno diventa il fuggitivo che nessun luogo trattiene, perché nessun luogo gli basta.'
     ]
   },
   {
     tema: 'L’istinto',
-    dritto: 'Dritto, il suo istinto è saggezza che non ha bisogno di ragioni.',
-    rovescio: 'Rovesciato, lo stesso istinto è incoscienza.',
+    dritto: 'Il suo istinto è saggezza che non ha bisogno di ragioni.',
+    rovescio: 'Lo stesso istinto è incoscienza.',
     seguito: [
       'Il passo sull’orlo del vuoto non è più fiducia, è cecità. Non guarda dove mette i piedi non perché sa camminare sull’aria, ma perché si rifiuta di vedere il precipizio.'
     ]
   },
   {
     tema: 'Il cane',
-    dritto: 'Dritto, il cane che gli salta alle gambe sembra un compagno di viaggio.',
-    rovescio: 'Rovesciato, morde davvero.',
+    dritto: 'Il cane che gli salta alle gambe sembra un compagno di viaggio.',
+    rovescio: 'Il cane morde davvero.',
     seguito: [
       'È il richiamo di tutto ciò che ha ignorato, la realtà che reclama il conto.'
     ]
@@ -90,27 +92,42 @@ const raddrizzata = ref(false)
 
 <template>
   <article class="rovesciato">
-    <!-- L'INTRODUZIONE -->
-    <section class="testo introduzione">
-      <p v-for="(paragrafo, i) in introduzione" :key="i" v-reveal>{{ paragrafo }}</p>
+    <!-- L'INTRODUZIONE: l'attacco largo, il secondo paragrafo nella colonna di destra -->
+    <section class="riga introduzione">
+      <p class="attacco" v-reveal>{{ introduzione[0] }}</p>
+      <p class="destra" v-reveal>{{ introduzione[1] }}</p>
     </section>
 
     <!-- 1. L'OMBRA DEL VIANDANTE -->
-    <header class="capitolo" v-reveal>
+    <header class="riga capitolo" v-reveal>
       <h2>L’ombra del viandante</h2>
-      <p class="istruzione">Le frasi sono le stesse. Cambia solo il verso della carta.</p>
+      <p class="destra istruzione">È la stessa strada, letta dai due versi della carta.</p>
     </header>
-    <CartaCapovolta :carta="carta" :coppie="coppie" />
+    <CartaCapovolta :coppie="coppie" />
 
-    <!-- 2. QUANDO ESCE ROVESCIATO -->
-    <section class="nota" v-reveal>
-      <p class="etichetta-nota">Nota pratica</p>
-      <h2>Quando esce rovesciato</h2>
-      <p>{{ notaPratica }}</p>
+    <!-- 2. QUANDO ESCE ROVESCIATO: titolo a sinistra, testo a destra -->
+    <section class="riga capitolo nota" v-reveal>
+      <div>
+        <p class="etichetta-nota">Nota pratica</p>
+        <h2>Quando esce rovesciato</h2>
+      </div>
+      <p class="destra">{{ notaPratica }}</p>
     </section>
 
-    <section class="accanto">
-      <p class="domanda-accanto" v-reveal>Accanto ad altre carte, colora più che decidere.<br />Quale gli esce vicino?</p>
+    <!-- le carte vicine: a sinistra la domanda e la risposta, a destra il tavolo -->
+    <section class="riga accanto">
+      <div class="colonna-accanto">
+        <p class="domanda-accanto" v-reveal>Accanto ad altre carte, colora più che decidere. Quale gli esce vicino?</p>
+
+        <p class="lettura" aria-live="polite">
+          <Transition name="appare" mode="out-in">
+            <span v-if="scelta !== null" :key="scelta"><em>Il Matto rovesciato,</em> {{ vicine[scelta].frase }}</span>
+            <span v-else class="invito">← Scegli una carta sul tavolo</span>
+          </Transition>
+        </p>
+
+        <p class="chiusa-nota" v-reveal>{{ chiusaNota }}</p>
+      </div>
 
       <div class="tavolo" v-reveal>
         <!-- il Matto, rovesciato sul tavolo -->
@@ -131,35 +148,28 @@ const raddrizzata = ref(false)
           </button>
         </div>
       </div>
-
-      <p class="lettura" aria-live="polite">
-        <Transition name="appare" mode="out-in">
-          <span v-if="scelta !== null" :key="scelta"><em>Il Matto rovesciato,</em> {{ vicine[scelta].frase }}</span>
-          <span v-else class="invito">Scegli una carta</span>
-        </Transition>
-      </p>
-
-      <p class="chiusa-nota" v-reveal>{{ chiusaNota }}</p>
     </section>
 
     <!-- 3. IL DONO NELL'OMBRA -->
-    <header class="capitolo" v-reveal>
+    <section class="riga capitolo" v-reveal>
       <h2>Il dono nell’ombra</h2>
-    </header>
-    <section class="testo">
-      <p v-for="(p, i) in dono" :key="i" v-reveal>{{ p }}</p>
+      <div class="destra">
+        <p v-for="(p, i) in dono" :key="i">{{ p }}</p>
+      </div>
     </section>
 
     <blockquote class="citazione" v-reveal>{{ citazione }}</blockquote>
 
-    <section class="testo">
-      <p v-for="(p, i) in dono2" :key="i" v-reveal>{{ p }}</p>
+    <section class="riga">
+      <div class="destra">
+        <p v-for="(p, i) in dono2" :key="i" v-reveal>{{ p }}</p>
+      </div>
     </section>
 
     <!-- IL FINALE: la carta si può rimettere dritta -->
-    <section class="finale" :class="{ raddrizzata }" v-reveal>
+    <section class="riga finale" :class="{ raddrizzata }" v-reveal>
       <img class="carta-finale" :src="publicAssetUrl(carta.immagine)" alt="" />
-      <div>
+      <div class="destra">
         <p class="frase-finale">{{ finale }}</p>
         <button v-if="!raddrizzata" class="tasto" @click="raddrizzata = true">Rimetti dritta la carta</button>
         <RouterLink v-else to="/numero/00/lettura-carte" class="tasto">Pesca le tue carte →</RouterLink>
@@ -169,64 +179,59 @@ const raddrizzata = ref(false)
 </template>
 
 <style scoped>
-/* ── IL TESTO ── */
-.testo {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 100px 24px 40px;
+/* ── LA GRIGLIA DELL'ARTICOLO ──
+   Due colonne su tutta la larghezza: a sinistra i titoli, a destra il testo.
+   Il margine ai lati è piccolo (5vw), come nell'Aviation. */
+.riga {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 6vw;
+  padding: 0 5vw;
   font-size: 19px;
   line-height: 1.7;
 }
-.testo + .testo,
-.capitolo + .testo { padding-top: 0; }
-.testo p { margin: 0 0 1.1em; }
+.riga p { margin: 0 0 1.1em; }
+.destra { grid-column: 2; max-width: 760px; }
 
-.introduzione p:first-child {
+/* L'INTRODUZIONE */
+.introduzione { padding-top: 100px; padding-bottom: 20px; }
+.attacco {
+  grid-column: 1 / -1;
+  max-width: 1150px;
   font-family: var(--titoli);
-  font-size: 27px;
-  line-height: 1.4;
+  font-weight: 300;
+  font-size: clamp(30px, 3.6vw, 50px);
+  line-height: 1.2;
 }
-.introduzione p:first-child::first-letter {
+.attacco::first-letter {
   float: left;
-  font-size: 3.6em;
-  line-height: 0.82;
-  padding: 0.05em 0.1em 0 0;
+  font-size: 3.2em;
+  line-height: 0.8;
+  padding: 0.04em 0.1em 0 0;
   color: var(--accento, #CDA36F);
 }
 
-/* i titoli dei capitoli */
+/* I CAPITOLI: il titolo a sinistra, il testo a destra */
 .capitolo {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 90px 24px 30px;
+  padding-top: 110px;
+  padding-bottom: 30px;
+  align-items: start;
 }
-.capitolo h2,
-.nota h2 {
-  margin: 0;
+.capitolo h2 {
+  margin: 0 0 20px;
   font-family: var(--titoli);
   font-weight: 300;
-  font-size: clamp(38px, 4.6vw, 60px);
-  line-height: 1.05;
+  font-size: clamp(40px, 4.6vw, 66px);
+  line-height: 1;
 }
 .istruzione {
-  margin: 14px 0 0;
+  align-self: end;
   font-size: 15px;
   opacity: 0.75;
 }
 
-/* ── LA NOTA PRATICA: un riquadro con il bordo, come una nota a margine ── */
-.nota {
-  max-width: 720px;
-  margin: 60px auto 0;
-  padding: 44px 48px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  font-size: 18px;
-  line-height: 1.7;
-}
-.nota h2 { font-size: clamp(32px, 3.6vw, 46px); margin-bottom: 20px; }
-.nota p:last-child { margin: 0; }
 .etichetta-nota {
-  margin: 0 0 10px;
+  margin: 0 0 12px !important;
   font-size: 11px;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -235,27 +240,26 @@ const raddrizzata = ref(false)
 
 /* ── ACCANTO AD ALTRE CARTE ── */
 .accanto {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 80px 24px 40px;
-  text-align: center;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  align-items: center;
 }
+.colonna-accanto { grid-column: 1; }
 .domanda-accanto {
-  margin: 0 0 40px;
   font-family: var(--titoli);
-  font-size: 26px;
-  line-height: 1.35;
+  font-size: 28px;
+  line-height: 1.3;
 }
 
 .tavolo {
+  grid-column: 2;
   display: flex;
-  justify-content: center;
   align-items: flex-end;
-  gap: 48px;
+  gap: 44px;
 }
 
 .matto-tavolo {
-  width: 150px;
+  width: 170px;
   rotate: 182deg;
   filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
 }
@@ -282,7 +286,7 @@ const raddrizzata = ref(false)
 .dorso {
   display: grid;
   place-items: center;
-  width: 110px;
+  width: 120px;
   aspect-ratio: 7 / 12;
   border-radius: 8px;
   border: 6px solid var(--cornice, #040707);
@@ -308,67 +312,56 @@ const raddrizzata = ref(false)
 .nome-vicina {
   font-size: 12px;
   letter-spacing: 1px;
-  max-width: 110px;
+  max-width: 120px;
   line-height: 1.3;
+  text-align: center;
   opacity: 0.8;
 }
 .coperta.scelta .nome-vicina { opacity: 1; color: var(--accento, #CDA36F); }
 
 .lettura {
-  min-height: 3.2em;
-  max-width: 640px;
-  margin: 46px auto 0;
+  min-height: 3.6em;
   font-family: var(--titoli);
   font-weight: 300;
-  font-size: clamp(26px, 2.8vw, 36px);
+  font-size: clamp(26px, 2.6vw, 36px);
   line-height: 1.2;
 }
 .lettura em { color: var(--accento, #CDA36F); }
 .invito {
   font-family: var(--testi);
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 3px;
   text-transform: uppercase;
   opacity: 0.6;
-}
-
-.chiusa-nota {
-  max-width: 560px;
-  margin: 30px auto 0;
-  font-size: 18px;
-  line-height: 1.7;
 }
 
 .appare-enter-active, .appare-leave-active { transition: opacity 0.4s, translate 0.4s; }
 .appare-enter-from { opacity: 0; translate: 0 10px; }
 .appare-leave-to { opacity: 0; }
 
-/* ── LA CITAZIONE ── */
+/* ── LA CITAZIONE: larga, da margine a margine ── */
 .citazione {
-  max-width: 1000px;
-  margin: 40px auto 70px;
-  padding: 0 24px 0 8vw;
+  margin: 60px 0 70px;
+  padding: 0 5vw;
+  max-width: 1300px;
   font-family: var(--titoli);
   font-style: italic;
   font-weight: 300;
-  font-size: clamp(40px, 6vw, 84px);
-  line-height: 1.05;
+  font-size: clamp(42px, 6.4vw, 96px);
+  line-height: 1.02;
   color: var(--accento, #CDA36F);
 }
 
 /* ── IL FINALE ── */
 .finale {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 56px;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 60px 24px 140px;
+  padding-top: 70px;
+  padding-bottom: 140px;
 }
 .carta-finale {
-  width: 170px;
-  flex-shrink: 0;
+  grid-column: 1;
+  justify-self: end;
+  width: 190px;
   rotate: 180deg;
   filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45));
   transition: rotate 1.4s cubic-bezier(0.6, -0.2, 0.3, 1.25);
@@ -376,12 +369,11 @@ const raddrizzata = ref(false)
 .raddrizzata .carta-finale { rotate: -3deg; }
 
 .frase-finale {
-  margin: 0 0 28px;
   font-family: var(--titoli);
   font-style: italic;
   font-weight: 300;
-  font-size: clamp(30px, 3.4vw, 46px);
-  line-height: 1.15;
+  font-size: clamp(32px, 3.6vw, 50px);
+  line-height: 1.12;
 }
 
 .tasto {
@@ -399,21 +391,39 @@ const raddrizzata = ref(false)
 }
 .tasto:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 
-/* ── TELEFONO ── */
+/* ── TABLET: il tavolo va sotto il testo ── */
+@media (max-width: 1100px) {
+  /* ordine: domanda, tavolo, risposta, chiusa */
+  .accanto { display: flex; flex-direction: column; align-items: stretch; }
+  .colonna-accanto { display: contents; }
+  .domanda-accanto { order: 1; }
+  .tavolo { order: 2; margin: 10px 0 40px; justify-content: center; }
+  .lettura { order: 3; }
+  .chiusa-nota { order: 4; }
+  .invito { display: none; }
+}
+
+/* ── TELEFONO: una colonna sola ── */
 @media (max-width: 800px) {
-  .testo { padding-top: 64px; font-size: 17px; }
-  .introduzione p:first-child { font-size: 22px; }
-  .capitolo { padding-top: 64px; }
-  .nota { margin: 40px 20px 0; padding: 30px 24px; font-size: 17px; }
-  .domanda-accanto { font-size: 22px; }
+  .riga {
+    grid-template-columns: 1fr;
+    padding: 0 22px;
+    font-size: 17px;
+  }
+  .destra, .colonna-accanto, .tavolo, .carta-finale { grid-column: 1; }
+  .introduzione { padding-top: 64px; }
+  .capitolo { padding-top: 70px; }
+  .istruzione { align-self: start; }
+  .domanda-accanto { font-size: 23px; }
   .tavolo { flex-direction: column; align-items: center; gap: 36px; }
   .matto-tavolo { width: 110px; }
   .coperte { gap: 12px; }
   .dorso { width: 86px; border-width: 5px; font-size: 24px; }
   .nome-vicina { max-width: 86px; font-size: 11px; }
-  .citazione { padding-left: 24px; margin: 30px auto 50px; }
-  .finale { flex-direction: column; text-align: center; gap: 36px; padding-bottom: 100px; }
-  .carta-finale { width: 130px; }
+  .invito { display: none; }
+  .citazione { padding: 0 22px; margin: 30px 0 50px; }
+  .finale { text-align: center; row-gap: 36px; padding-bottom: 100px; }
+  .carta-finale { justify-self: center; width: 130px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
