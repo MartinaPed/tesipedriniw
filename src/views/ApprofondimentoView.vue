@@ -14,6 +14,7 @@ import { publicAssetUrl } from '../utils/publicAssetUrl.js'
 // GLI ARTICOLI: ognuno ha il suo file, in una cartella per numero
 // (src/components/articoli/00-matto, 01-bagatto...)
 // N°00 Il Matto
+import Aviation from '../components/articoli/00-matto/Aviation.vue'
 import StoriaDelMatto from '../components/articoli/00-matto/StoriaDelMatto.vue'
 import IlVoltoDelMatto from '../components/articoli/00-matto/IlVoltoDelMatto.vue'
 import InvisibileUmano from '../components/articoli/00-matto/InvisibileUmano.vue'
@@ -26,6 +27,7 @@ import Bagatelle from '../components/articoli/01-bagatto/Bagatelle.vue'
 // a destra il suo componente (quando ne crei uno nuovo, lo aggiungi qui e sopra)
 const contenuti = {
   'storia-del-matto': StoriaDelMatto,
+  aviation: Aviation,
   'volto-del-matto': IlVoltoDelMatto,
   'invisibile-umano': InvisibileUmano,
   'mazzo-colleoni': MazzoColleoni,

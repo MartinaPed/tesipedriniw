@@ -115,6 +115,19 @@ export const numeri = [
             fascia: ['Bonifacio Bembo', '1450–1480 circa', 'Dipinto per gli Sforza', 'The Morgan Library, New York', 'Accademia Carrara, Bergamo'],
             // l'apertura: un dettaglio del Matto del mazzo Colleoni (didascalia = la scritta sotto, facoltativa)
             apertura: { immagine: '/colleoni/matto.jpg', x: 55, y: 14, zoom: 1.8, rotazione: 2, alt: 'Il volto del Matto del mazzo Colleoni, con le piume tra i capelli.', didascalia: 'Il Matto del mazzo Colleoni, dettaglio' }
+          },
+          {
+            // rubrica "Un arcano al bar": il drink a strati, nel file Aviation.vue
+            id: 'aviation',
+            rubrica: 'Un arcano al bar',
+            titolo: 'Aviation',
+            sottotitolo: 'Il cocktail che ha il colore del cielo prima del salto',
+            anteprima: 'Un solo passo avanti e sotto i piedi non c’è più niente, il vuoto.',
+            fascia: ['Gin', 'Maraschino', 'Limone', 'Crème de violette', 'Shaker', 'Ciliegia', 'New York, 1916'],
+            // nel sommario: la coppa vuota, la coppa finita e la foto in controluce
+            ventaglio: ['/aviation/coppa-1-vuota.jpg', '/aviation/contro-luce.jpg', '/aviation/coppa-6-finale.jpg'],
+            // l'apertura: un dettaglio della coppa in controluce
+            apertura: { immagine: '/aviation/contro-luce.jpg', x: 50, y: 40, zoom: 1.7, rotazione: -2, alt: 'La coppa di Aviation in controluce.', didascalia: 'Aviation, in controluce' }
           }
         ]
       },
