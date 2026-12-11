@@ -67,6 +67,68 @@ const completa = computed(() =>
   stesaScelta.value && mancano.value === 0 && pescate.value.every((p) => p.scoperta)
 )
 
+// ── LA SINTESI ──
+// Non può leggere la domanda: guarda le carte uscite, tutte insieme,
+// come farebbe una cartomante: quanti arcani maggiori, quale seme prevale,
+// quante carte sono uscite rovesciate.
+const semi = {
+  denari: 'dei Denari: la domanda tocca la materia, il lavoro, il corpo, la casa. Le risposte qui si costruiscono con le mani, un passo concreto alla volta.',
+  coppe: 'delle Coppe: la domanda è più di cuore di quanto sembri. Prima di decidere cosa fare, chiediti cosa senti.',
+  spade: 'delle Spade: la domanda vive nella testa. Pensieri, parole, decisioni: serve chiarezza, anche quando taglia.',
+  bastoni: 'dei Bastoni: c’è energia in movimento, desiderio, voglia di fare. La risposta passa dall’azione più che dall’attesa.'
+}
+const sintesi = computed(() => {
+  const carte = pescate.value
+  const n = carte.length
+  const maggiori = carte.filter((p) => !p.carta.seme).length
+  const rovesciate = carte.filter((p) => p.rovesciata).length
+  const frasi = []
+
+  // LA FRASE D'APERTURA: quanti arcani maggiori
+  if (n === 1) {
+    frasi.push(maggiori
+      ? 'È uscito un arcano maggiore: la risposta va oltre la domanda. Non riguarda un dettaglio, ma un passaggio della tua vita.'
+      : 'È uscito un arcano minore: la risposta sta nelle cose di tutti i giorni, in qualcosa che puoi fare o cambiare adesso.')
+  } else if (maggiori === n) {
+    frasi.push('Tre arcani maggiori: non capita spesso. Stai attraversando un passaggio importante, più grande della domanda che hai fatto.')
+  } else if (maggiori === 2) {
+    frasi.push('Due arcani maggiori su tre: dietro la domanda c’è qualcosa di grande che si sta muovendo, anche se non lo vedi ancora tutto.')
+  } else if (maggiori === 1) {
+    frasi.push('Un solo arcano maggiore tra le carte: è lui il centro della lettura. Le altre due raccontano come quel passaggio entra nella tua vita di tutti i giorni.')
+  } else {
+    frasi.push('Nessun arcano maggiore: la situazione è nelle tue mani. Non è il destino a decidere, sono le scelte di ogni giorno.')
+  }
+
+  // IL SEME CHE PREVALE (con una sola carta, il suo seme)
+  const conta = {}
+  carte.forEach((p) => { if (p.carta.seme) conta[p.carta.seme] = (conta[p.carta.seme] || 0) + 1 })
+  const prevale = Object.entries(conta).find(([, quante]) => (n === 1 ? quante === 1 : quante >= 2))
+  if (prevale) {
+    frasi.push((n === 1 ? 'Il seme è quello ' : 'Prevale il seme ') + semi[prevale[0]])
+  } else if (n > 1 && Object.keys(conta).length === n - maggiori && n - maggiori >= 2) {
+    frasi.push('I semi sono tutti diversi: la domanda tocca più parti della tua vita insieme. Non c’è una sola strada da guardare.')
+  }
+
+  // IL MATTO: la carta di questo numero
+  if (carte.some((p) => p.carta.id === 'matto')) {
+    frasi.push('Tra le carte c’è il Matto, la carta di questo numero: qualunque cosa tu abbia chiesto, c’è un salto da fare, o da riconoscere.')
+  }
+
+  // LE CARTE ROVESCIATE
+  if (rovesciate === 0) {
+    frasi.push(n === 1 ? 'La carta è uscita dritta: il messaggio è chiaro, senza ombre.' : 'Nessuna carta rovesciata: la strada è aperta, i messaggi sono chiari.')
+  } else if (rovesciate === n) {
+    frasi.push(n === 1
+      ? 'La carta è uscita rovesciata: guarda il suo lato in ombra, cosa stai evitando o rimandando.'
+      : 'Tutte le carte sono uscite rovesciate: qualcosa ti sta frenando dall’interno. Prima di andare avanti, guarda cosa stai evitando.')
+  } else {
+    frasi.push(rovesciate === 1
+      ? 'Una carta è uscita rovesciata: è lì che si nasconde il nodo della domanda.'
+      : 'Due carte su tre sono rovesciate: la risposta c’è, ma passa da ciò che ancora non vuoi vedere.')
+  }
+  return frasi
+})
+
 // una carta del mazzo è già stata pescata?
 function giaPescata(carta) {
   return pescate.value.some((p) => p.carta.id === carta.id)
@@ -163,7 +225,8 @@ const tavolo = ref(null)
         <p class="guida">{{ domandaFatta ? 'Una carta o tre, a seconda della domanda.' : 'Prima fai la tua domanda alla cartomante.' }}</p>
       </div>
 
-      <div class="stese" role="group" aria-label="Scegli la stesa">
+      <!-- le stese: ogni stesa è mostrata con le sue carte coperte, appoggiate sul tavolo -->
+      <div class="stese" :class="{ decisa: stesaScelta }" role="group" aria-label="Scegli la stesa">
         <button
           v-for="stesa in stese"
           :key="stesa.id"
@@ -172,14 +235,15 @@ const tavolo = ref(null)
           :aria-pressed="stesaScelta?.id === stesa.id"
           @click="scegliStesa(stesa)"
         >
-          <!-- lo schema: un rettangolino per ogni carta della stesa -->
-          <span class="schema">
-            <span v-for="(p, i) in stesa.posizioni" :key="i" class="mini-carta"></span>
+          <span class="stesura" aria-hidden="true">
+            <span v-for="(p, i) in stesa.posizioni" :key="i" class="coperta">
+              <span class="dorso"></span>
+              <span class="posizione">{{ p.nome }}</span>
+            </span>
           </span>
           <span class="stesa-nome">{{ stesa.nome }}</span>
           <span class="stesa-sotto">{{ stesa.sottotitolo }}</span>
           <span class="stesa-descrizione">{{ stesa.descrizione }}</span>
-          <span v-if="stesaScelta?.id === stesa.id" class="scelta">✓ scelta</span>
         </button>
       </div>
     </section>
@@ -252,6 +316,14 @@ const tavolo = ref(null)
           </Transition>
         </div>
       </div>
+
+      <!-- LA SINTESI: cosa dicono le carte, tutte insieme -->
+      <Transition name="appare">
+        <div v-if="completa" class="sintesi">
+          <p class="sintesi-titolo">Le carte, insieme</p>
+          <p v-for="(frase, i) in sintesi" :key="i" :class="{ prima: i === 0 }">{{ frase }}</p>
+        </div>
+      </Transition>
 
       <button v-if="completa" class="tasto" @click="nuovaLettura">
         <span class="giro">↻</span> Nuova lettura
@@ -405,77 +477,125 @@ const tavolo = ref(null)
   letter-spacing: 3px;
 }
 
-/* ── 1. LE DUE STESE ── */
+/* ── 1. LE DUE STESE: carte coperte sul tavolo, senza riquadri ── */
 .stese {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  margin-top: 40px;
+  gap: 6vw;
+  margin-top: 64px;
 }
 
 .stesa {
   font: inherit;
   color: inherit;
   text-align: left;
-  background: transparent;
-  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
-  border-radius: 4px;
-  padding: 40px;
+  background: none;
+  border: 0;
+  padding: 0;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  transition: border-color 0.2s;
+  gap: 14px;
+  transition: opacity 0.5s;
 }
+.stesa:focus-visible { outline: 2px solid #CDA36F; outline-offset: 12px; }
 
-.stesa:hover {
-  border-color: currentColor;
-}
+/* quando ne hai scelta una, l'altra si spegne */
+.stese.decisa .stesa:not(.attiva) { opacity: 0.4; }
+.stese.decisa .stesa:not(.attiva):hover { opacity: 0.75; }
 
-/* la stesa scelta: fondo color carta e testo del colore della pagina */
-.stesa.attiva {
-  background: var(--carta);
-  border-color: var(--carta);
-  color: var(--sfondo);
-}
-
-.schema {
+/* le carte coperte */
+.stesura {
   display: flex;
-  gap: 8px;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+.coperta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: translate 0.5s var(--ease, ease);
+}
+.coperta .dorso {
+  width: 104px;
+  aspect-ratio: 7 / 12;
+  transition: rotate 0.5s var(--ease, ease), box-shadow 0.5s;
+}
+.coperta .dorso::after { font-size: 18px; }
+.coperta:nth-child(1) .dorso { rotate: -3deg; }
+.coperta:nth-child(2) .dorso { rotate: 1.5deg; }
+.coperta:nth-child(3) .dorso { rotate: 4deg; }
+
+.posizione {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
 }
 
-.mini-carta {
-  width: 28px;
-  aspect-ratio: 7 / 12;
-  border: 1px solid currentColor;
-  border-radius: 3px;
+/* passando sopra, le carte si sollevano una dopo l'altra */
+.stesa:hover .coperta { translate: 0 -10px; }
+.stesa:hover .coperta:nth-child(2) { transition-delay: 0.06s; }
+.stesa:hover .coperta:nth-child(3) { transition-delay: 0.12s; }
+
+/* la stesa scelta: le carte si raddrizzano e si accendono d'oro */
+.stesa.attiva .coperta { translate: 0 -10px; }
+.stesa.attiva .dorso {
+  rotate: 0deg;
+  box-shadow:
+    inset 0 0 0 5px var(--sfumatura, #222),
+    inset 0 0 0 6px #CDA36F,
+    0 0 0 1px #CDA36F,
+    0 0 30px rgba(205, 163, 111, 0.45),
+    0 14px 30px -8px rgba(0, 0, 0, 0.45);
 }
+.stesa.attiva .posizione { color: #CDA36F; opacity: 1; }
 
 .stesa-nome {
   font-family: var(--titoli);
   font-weight: 300;
-  font-size: clamp(36px, 3.6vw, 52px);
+  font-size: clamp(34px, 3.2vw, 46px);
   line-height: 1;
 }
+.stesa.attiva .stesa-nome { color: #CDA36F; }
 
 .stesa-sotto {
   font-family: var(--titoli);
   font-style: italic;
-  font-size: 22px;
-  margin-top: -8px;
+  font-size: 21px;
+  margin-top: -6px;
 }
 
 .stesa-descrizione {
   font-size: 16px;
-  line-height: 1.6;
-  max-width: 500px;
+  line-height: 1.65;
+  max-width: 460px;
+  opacity: 0.85;
 }
 
-.scelta {
-  font-size: 12px;
+/* ── LA SINTESI ── */
+.sintesi {
+  max-width: 760px;
+  margin: 90px auto 0;
+  padding-top: 40px;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 18px;
+  line-height: 1.7;
+}
+.sintesi p { margin: 0 0 1em; }
+.sintesi-titolo {
+  font-size: 11px;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  color: #CDA36F;
+}
+.sintesi .prima {
+  font-family: var(--titoli);
+  font-style: italic;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.3;
 }
 
 /* ── 2. IL MAZZO A VENTAGLIO ──
@@ -763,10 +883,11 @@ const tavolo = ref(null)
 
   .stese {
     grid-template-columns: 1fr;
+    gap: 64px;
+    margin-top: 40px;
   }
-  .stesa {
-    padding: 28px;
-  }
+  .coperta .dorso { width: 76px; }
+  .stesura { gap: 14px; }
   /* sul telefono il ventaglio è più piccolo e più aperto */
   .mazzo {
     --apertura: 70deg;
