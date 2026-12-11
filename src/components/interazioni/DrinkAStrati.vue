@@ -105,7 +105,7 @@ const livello = computed(() => {
   if (posizione.value < 0) return 0
   const p = props.passi[passo.value]
   const prima = passo.value === 0 ? 0 : props.passi[passo.value - 1].coppa
-  const quando = p.tipo === 'cade' ? [0.4, 0.47] : [0.3, 0.58]
+  const quando = p.tipo === 'cade' ? [0.3, 0.37] : [0.3, 0.58]
   return mescola(prima, p.coppa, morbido(tra(avanti.value, quando[0], quando[1])))
 })
 
@@ -149,10 +149,10 @@ function stileIngrediente(i) {
 
   if (p.tipo === 'cade') {
     // la ciliegia cade dall'alto dentro la coppa, poi "entra" nella foto
-    const c = morbido(tra(t, 0.08, 0.4))
+    const c = morbido(tra(t, 0.05, 0.3))
     dy = mescola(-170, 0, c)
     giro = mescola(-25, 0, c)
-    luce = Math.min(tra(t, 0.05, 0.15), 1 - tra(t, 0.4, 0.47))
+    luce = Math.min(tra(t, 0.03, 0.1), 1 - tra(t, 0.3, 0.37))
   } else {
     const dentro = morbido(tra(t, 0.02, 0.28))   // entrata
     const fuori = morbido(tra(t, 0.62, 0.88))    // uscita
@@ -257,7 +257,7 @@ const dueCifre = (x) => String(x).padStart(2, '0')
 .testi {
   position: relative;
   z-index: 2;
-  padding: 0 4vw 0 7vw;
+  padding: 0 2vw 0 5vw;
 }
 
 /* ogni blocco è alto uno schermo, con il testo a metà */
@@ -266,7 +266,7 @@ const dueCifre = (x) => String(x).padStart(2, '0')
   display: flex;
   flex-direction: column;
   justify-content: center;
-  max-width: 480px;
+  max-width: 560px;
   opacity: 0.35;               /* i blocchi lontani sono un po' spenti… */
   transition: opacity 0.5s ease;
 }

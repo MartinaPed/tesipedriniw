@@ -86,13 +86,14 @@ const dentro = {
 }
 
 // le foto della coppa, dalla vuota alla finita. fondo = il colore dello sfondo di quella foto
+// (le foto erano su fondo blu: le abbiamo ricolorate con l'ottanio del lato A del Matto, #1E4E5A)
 const coppe = [
-  { immagine: '/aviation/coppa-1-vuota.jpg', fondo: '#051937' },
-  { immagine: '/aviation/coppa-2-gin.jpg', fondo: '#05193B' },
-  { immagine: '/aviation/coppa-3-maraschino.jpg', fondo: '#041A40' },
-  { immagine: '/aviation/coppa-4-limone.jpg', fondo: '#041B46' },
-  { immagine: '/aviation/coppa-5-violette.jpg', fondo: '#031D4D' },
-  { immagine: '/aviation/coppa-6-finale.jpg', fondo: '#041D4C' }
+  { immagine: '/aviation/coppa-1-vuota.jpg', fondo: '#1E4E5A' },
+  { immagine: '/aviation/coppa-2-gin.jpg', fondo: '#1E4E5A' },
+  { immagine: '/aviation/coppa-3-maraschino.jpg', fondo: '#1E4E5A' },
+  { immagine: '/aviation/coppa-4-limone.jpg', fondo: '#1E4E5A' },
+  { immagine: '/aviation/coppa-5-violette.jpg', fondo: '#1E4E5A' },
+  { immagine: '/aviation/coppa-6-finale.jpg', fondo: '#1E4E5A' }
 ]
 
 const apertura = {
@@ -250,15 +251,26 @@ const ricetta = {
 
     <!-- 6. GUARDALO CONTRO LUCE -->
     <section class="contro-luce">
-      <p class="frase-rivista" v-reveal>{{ controLuce }}</p>
+      <div class="contro-luce-testo">
+        <p class="frase-rivista" v-reveal>{{ controLuce }}</p>
+        <!-- il bottone: un piccolo sole disegnato (non un'emoji, che sul telefono cambia aspetto) -->
+        <button class="accendi" :aria-pressed="accesa" @click="accesa = !accesa">
+          <svg v-if="!accesa" class="icona" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+          </svg>
+          <svg v-else class="icona" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+            <path d="M4 3.5v4h4" />
+          </svg>
+          {{ accesa ? 'Torna alla coppa' : 'Guardalo contro luce' }}
+        </button>
+      </div>
       <figure class="cornice" :class="{ accesa }">
         <img :src="publicAssetUrl('/aviation/coppa-6-finale.jpg')" alt="La coppa di Aviation finita, su fondo blu notte" class="prima" />
         <img :src="publicAssetUrl('/aviation/contro-luce.jpg')" alt="La coppa di Aviation illuminata da dietro: il liquido brilla come un cielo al tramonto" class="dopo" />
         <span class="lampo" aria-hidden="true"></span>
       </figure>
-      <button class="accendi" :aria-pressed="accesa" @click="accesa = !accesa">
-        {{ accesa ? '↺ Torna alla coppa' : '☀ Guardalo contro luce' }}
-      </button>
     </section>
 
     <!-- LA RICETTA -->
@@ -288,7 +300,7 @@ const ricetta = {
 <style scoped>
 /* ── IL TESTO: una colonna stretta, comoda da leggere ── */
 .testo {
-  max-width: 680px;
+  max-width: 780px;
   font-size: 19px;
   line-height: 1.7;
 }
@@ -316,11 +328,11 @@ const ricetta = {
 
 /* ── I CAPITOLI: un titolo e il testo; alcuni hanno qualcosa accanto ── */
 .capitolo {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 80px 24px 0;
   display: grid;
-  grid-template-columns: minmax(0, 680px);
+  grid-template-columns: minmax(0, 780px);
   justify-content: center;
   gap: 48px;
 }
@@ -330,7 +342,7 @@ const ricetta = {
 
 /* il capitolo con il ritaglio: testo a sinistra, ritaglio a destra */
 .capitolo.con-ritaglio {
-  grid-template-columns: minmax(0, 620px) minmax(0, 320px);
+  grid-template-columns: minmax(0, 720px) minmax(0, 320px);
   align-items: start;
   gap: 72px;
 }
@@ -463,7 +475,7 @@ const ricetta = {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 48px;
-  max-width: 1040px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 .ragione {
@@ -490,28 +502,33 @@ const ricetta = {
   line-height: 1.65;
 }
 
-/* ── GUARDALO CONTRO LUCE ── */
+/* ── GUARDALO CONTRO LUCE: frase e bottone a sinistra, foto a destra (tutto in una schermata) ── */
 .contro-luce {
-  padding: 120px 24px 60px;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 56px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 90px 4vw 40px;
 }
 .frase-rivista {
-  max-width: 760px;
-  margin: 0 auto 48px;
+  margin: 0 0 32px;
   font-family: var(--titoli);
   font-style: italic;
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: clamp(26px, 2.6vw, 36px);
   line-height: 1.3;
 }
 .cornice {
   position: relative;
-  max-width: 960px;
+  width: 100%;
+  max-height: 72vh;            /* così foto e testo stanno nello schermo insieme */
   aspect-ratio: 3 / 2;
-  margin: 0 auto;
+  margin: 0;
   overflow: hidden;
   border: 10px solid var(--cornice, #040707);
   border-radius: 14px;
-  background: #051937;
+  background: #1E4E5A;          /* lo stesso ottanio delle coppe */
   box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.5);
 }
 .cornice img {
@@ -523,6 +540,9 @@ const ricetta = {
 }
 .prima {
   object-fit: contain;
+  /* sfuma i bordi della foto nell'ottanio della cornice, così non si vede il rettangolo */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
 }
 .dopo {
   object-fit: cover;
@@ -553,7 +573,9 @@ const ricetta = {
   100% { opacity: 0; }
 }
 .accendi {
-  margin-top: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   background: none;
   border: none;
   border-bottom: 1px solid currentColor;
@@ -561,13 +583,28 @@ const ricetta = {
   cursor: pointer;
   font-family: var(--titoli);
   font-style: italic;
-  font-size: 30px;
+  font-size: 28px;
   padding: 4px 0;
+}
+/* l'icona disegnata: linee sottili nel colore del testo */
+.icona {
+  width: 0.95em;
+  height: 0.95em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.8s var(--ease);
+}
+.accendi:hover .icona {
+  rotate: 45deg;
 }
 
 /* ── LA RICETTA ── */
 .ricetta {
-  max-width: 860px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 80px 24px 140px;
 }
@@ -633,7 +670,11 @@ const ricetta = {
   .capitolo.con-ritaglio {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-    padding-top: 56px;
+    padding: 56px 20px 0;
+  }
+  .attacco {
+    padding-left: 20px;
+    padding-right: 20px;
   }
   .ritaglio {
     margin-top: 0;
@@ -654,8 +695,17 @@ const ricetta = {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
+  .contro-luce {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 64px 20px 32px;
+  }
   .cornice {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1 / 1;
+    max-height: 60vh;
+  }
+  .accendi {
+    font-size: 24px;
   }
   .colonne {
     grid-template-columns: minmax(0, 1fr);
