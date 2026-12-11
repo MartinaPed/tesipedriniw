@@ -5,9 +5,10 @@
   Ogni coppia di frasi è una carta grande che si legge dai due versi,
   come le carte da gioco "a due teste": in alto la frase dritta,
   in basso la stessa idea rovesciata, scritta a testa in giù.
-  Scorrendo la pagina la carta gira di 180°: la frase in ombra
-  viene su e diventa leggibile, quella dritta finisce capovolta.
-  Poi, sotto la carta, compare il seguito del testo.
+  Scorrendo la pagina:
+    1. la carta è al centro dello schermo, dritta: leggi la prima frase
+    2. la carta gira di 180°: la frase in ombra viene su
+    3. la carta slitta a sinistra e a destra compare il seguito del testo
 
   Il testo non dice "dritto" o "rovesciato": lo dice il verso della carta.
 
@@ -36,13 +37,34 @@ const tra = (p, da, a) => Math.min(Math.max((p - da) / (a - da), 0), 1)
 // un movimento morbido, lento all'inizio e alla fine
 const morbido = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
 
-// LA CARTA: ferma per leggere la frase dritta, poi gira, poi ferma sul rovescio
+// I TEMPI di ogni carta (avanzamento da 0 a 1):
+//   0    → 0.22  ferma al centro, dritta
+//   0.22 → 0.48  gira
+//   0.52 → 0.7   slitta a sinistra, il seguito compare a destra
+//   0.7  → 1     ferma, per leggere
 function giro(i) {
-  return morbido(tra(avanzamento.value[i], 0.3, 0.62)) * 180
+  return morbido(tra(avanzamento.value[i], 0.22, 0.48)) * 180
 }
-// il seguito compare quando la carta ha finito di girare
+function slitta(i) {
+  return morbido(tra(avanzamento.value[i], 0.52, 0.7))
+}
 function seguito(i) {
   return tra(avanzamento.value[i], 0.6, 0.72)
+}
+
+// quanto deve spostarsi ogni carta per stare al centro dello schermo
+// (la carta "vive" nella colonna di sinistra: all'inizio la spingiamo al centro)
+const carte = ref([])
+const scarto = ref(props.coppie.map(() => 0))
+const telefono = ref(false)
+function misura() {
+  telefono.value = window.innerWidth <= 800
+  scarto.value = carte.value.map((c) => window.innerWidth / 2 - (c.offsetLeft + c.offsetWidth / 2))
+}
+function movimento(i) {
+  if (fermo.value) return { rotate: '0deg' }
+  const x = telefono.value ? 0 : scarto.value[i] * (1 - slitta(i))
+  return { rotate: giro(i) + 'deg', translate: `${x}px 0` }
 }
 
 let inAttesa = false
@@ -63,11 +85,14 @@ onMounted(() => {
   fermo.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.addEventListener('scroll', aggiorna, { passive: true })
   window.addEventListener('resize', aggiorna)
+  window.addEventListener('resize', misura)
+  misura()
   aggiorna()
 })
 onUnmounted(() => {
   window.removeEventListener('scroll', aggiorna)
   window.removeEventListener('resize', aggiorna)
+  window.removeEventListener('resize', misura)
 })
 </script>
 
@@ -78,11 +103,11 @@ onUnmounted(() => {
       :key="i"
       ref="blocchi"
       class="blocco"
-      :style="{ '--ombra': fermo ? 0 : tra(avanzamento[i], 0.3, 0.62) }"
+      :style="{ '--ombra': fermo ? 0 : tra(avanzamento[i], 0.22, 0.48) }"
     >
       <div class="palco">
-        <!-- LA CARTA: ruota di "giro" gradi mentre scorri -->
-        <div class="carta" :style="{ rotate: (fermo ? 0 : giro(i)) + 'deg' }">
+        <!-- LA CARTA: al centro, gira, poi slitta a sinistra (vedi "movimento") -->
+        <div ref="carte" class="carta" :style="movimento(i)">
           <!-- gli indici negli angoli, come nelle carte da gioco: uno dritto, uno capovolto -->
           <span class="indice alto">{{ romani[i] }}<small>{{ c.tema }}</small></span>
           <span class="indice basso">{{ romani[i] }}<small>{{ c.tema }}</small></span>
@@ -148,12 +173,12 @@ onUnmounted(() => {
 .carta {
   position: relative;
   /* in verticale, con le proporzioni di una carta */
-  height: min(62vh, 640px);
-  aspect-ratio: 5 / 8;
+  height: min(70vh, 700px);
+  aspect-ratio: 2 / 3;
   max-width: 100%;
   display: grid;
   grid-template-rows: 1fr auto 1fr;
-  padding: 0 40px;
+  padding: 0 52px;
   border: 10px solid var(--cornice, #040707);
   border-radius: 20px;
   background: #FBF1DE;
@@ -169,7 +194,7 @@ onUnmounted(() => {
   font-family: var(--titoli);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(26px, 2.4vw, 34px);
+  font-size: clamp(24px, 2.1vw, 32px);
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -216,7 +241,7 @@ onUnmounted(() => {
 
 /* ── IL SEGUITO ── */
 .seguito {
-  max-width: 640px;
+  max-width: 600px;
   font-size: 20px;
   line-height: 1.7;
 }

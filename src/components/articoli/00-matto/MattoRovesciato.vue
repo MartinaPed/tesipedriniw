@@ -14,7 +14,6 @@
 <script setup>
 import { ref } from 'vue'
 import CartaCapovolta from '../../interazioni/CartaCapovolta.vue'
-import SegnoZampa from '../../SegnoZampa.vue'
 import { publicAssetUrl } from '../../../utils/publicAssetUrl.js'
 
 // L'INTRODUZIONE (la prima frase, "Una carta rovesciata non è un’altra carta.",
@@ -67,27 +66,31 @@ const coppie = [
 // 2. QUANDO ESCE ROVESCIATO
 const notaPratica = 'Nella lettura, il Matto rovesciato raramente parla di follia o di caos, come vorrebbe la tradizione più severa. Più spesso avverte. Segnala una fuga travestita da libertà: una scelta presa per non affrontarne un’altra, un movimento che serve a evitare, non a raggiungere. Invita a chiedersi se il passo che si sta per fare sia davvero un inizio o soltanto una fuga.'
 
-// le tre carte che possono uscirgli accanto
+const accantoTesto = 'Accanto ad altre carte, colora più che decidere. Prova: scegli la carta che gli esce vicino.'
+
+// le tre carte del tuo mazzo che possono uscirgli accanto
+// (un esempio per ogni tipo di carta di cui parla il testo)
 const vicine = [
-  { nome: 'Un arcano di legami', frase: 'vicino a un arcano di legami, dice paura di restare.' },
-  { nome: 'Un arcano di scelte', frase: 'vicino a uno di scelte, dice il rischio di deciderle alla leggera.' },
-  { nome: 'Una carta d’ombra', frase: 'vicino a una carta d’ombra, chiede prudenza.' }
+  { nome: 'Gli Amanti', accanto: 'Accanto agli Amanti', tipo: 'una carta di legami', immagine: '/carte/amanti.png', frase: 'dice paura di restare.' },
+  { nome: 'La Giustizia', accanto: 'Accanto alla Giustizia', tipo: 'una carta di scelte', immagine: '/carte/giustizia.png', frase: 'dice il rischio di decidere alla leggera.' },
+  { nome: 'La Luna', accanto: 'Accanto alla Luna', tipo: 'una carta d’ombra', immagine: '/carte/luna.png', frase: 'chiede prudenza.' }
 ]
 const scelta = ref(null)
 
 const chiusaNota = 'Non è mai una carta che chiude: è una che rallenta, e chiede di guardare meglio prima di ripartire.'
 
-// 3. IL DONO NELL'OMBRA
+// 3. IL DONO NELL'OMBRA (la frase tra * * diventa corsivo)
 const dono = [
-  'Eppure il rovescio non è una condanna. C’è un momento, nella vita di chiunque, in cui il Matto rovesciato è la carta più onesta che possa uscire. Dice: guarda cosa stai fuggendo. Dice che non ogni partenza è coraggio.'
-]
-const citazione = 'A volte il gesto più difficile non è saltare, ma restare.'
-const dono2 = [
+  'Eppure il rovescio non è una condanna. C’è un momento, nella vita di chiunque, in cui il Matto rovesciato è la carta più onesta che possa uscire. Dice: guarda cosa stai fuggendo. Dice che non ogni partenza è coraggio, e che a volte il gesto più difficile non è saltare, ma restare.',
   'Il viandante capovolto è l’unico che può insegnare al Matto dritto ciò che da solo non imparerebbe mai: che la libertà senza radici è solo un altro modo di essere prigionieri, e che riconoscere l’ombra è il primo passo per non esserne comandati.',
   'Chi accetta la propria faccia in ombra smette di temerla.'
 ]
+
+// IL FINALE: la carta torna dritta, l'ombra si alza
+// e tornano le quattro frasi dritte, una dopo l'altra
 const finale = 'E allora anche il rovescio, come ogni cosa, può tornare dritto.'
 const raddrizzata = ref(false)
+const frasiDritte = coppie.map((c) => c.dritto)
 </script>
 
 <template>
@@ -101,78 +104,80 @@ const raddrizzata = ref(false)
     <!-- 1. L'OMBRA DEL VIANDANTE -->
     <header class="riga capitolo" v-reveal>
       <h2>L’ombra del viandante</h2>
-      <p class="destra istruzione">È la stessa strada, letta dai due versi della carta.</p>
+      <p class="destra sottovoce">È la stessa strada, letta dai due versi della carta.</p>
     </header>
     <CartaCapovolta :coppie="coppie" />
 
-    <!-- 2. QUANDO ESCE ROVESCIATO: titolo a sinistra, testo a destra -->
-    <section class="riga capitolo nota" v-reveal>
-      <div>
-        <p class="etichetta-nota">Nota pratica</p>
-        <h2>Quando esce rovesciato</h2>
+    <!-- 2. QUANDO ESCE ROVESCIATO -->
+    <section class="riga capitolo">
+      <h2 v-reveal>Quando esce rovesciato</h2>
+      <div class="destra">
+        <p v-reveal>{{ notaPratica }}</p>
+        <p v-reveal>{{ accantoTesto }}</p>
       </div>
-      <p class="destra">{{ notaPratica }}</p>
     </section>
 
-    <!-- le carte vicine: a sinistra la domanda e la risposta, a destra il tavolo -->
-    <section class="riga accanto">
-      <div class="colonna-accanto">
-        <p class="domanda-accanto" v-reveal>Accanto ad altre carte, colora più che decidere. Quale gli esce vicino?</p>
+    <!-- il tavolo: il Matto rovesciato e tre carte del mazzo da mettergli accanto -->
+    <section class="riga tavolo-riga">
+      <div class="destra">
+        <div class="tavolo" v-reveal>
+          <img class="matto-tavolo" :src="publicAssetUrl(carta.immagine)" alt="Il Matto, uscito rovesciato." />
 
+          <div class="vicine" role="group" aria-label="Scegli la carta che esce accanto al Matto">
+            <button
+              v-for="(v, i) in vicine"
+              :key="i"
+              class="vicina"
+              :class="{ scelta: scelta === i, spenta: scelta !== null && scelta !== i }"
+              :aria-pressed="scelta === i"
+              @click="scelta = i"
+            >
+              <img :src="publicAssetUrl(v.immagine)" :alt="v.nome" />
+              <span class="tipo">{{ v.tipo }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- la risposta -->
         <p class="lettura" aria-live="polite">
           <Transition name="appare" mode="out-in">
-            <span v-if="scelta !== null" :key="scelta"><em>Il Matto rovesciato,</em> {{ vicine[scelta].frase }}</span>
-            <span v-else class="invito">← Scegli una carta sul tavolo</span>
+            <span v-if="scelta !== null" :key="scelta">
+              {{ vicine[scelta].accanto }}, {{ vicine[scelta].tipo }}, il Matto rovesciato {{ vicine[scelta].frase }}
+            </span>
           </Transition>
         </p>
 
-        <p class="chiusa-nota" v-reveal>{{ chiusaNota }}</p>
-      </div>
-
-      <div class="tavolo" v-reveal>
-        <!-- il Matto, rovesciato sul tavolo -->
-        <img class="matto-tavolo" :src="publicAssetUrl(carta.immagine)" alt="Il Matto, uscito rovesciato." />
-
-        <!-- le tre carte coperte da scegliere -->
-        <div class="coperte" role="group" aria-label="Scegli la carta vicina">
-          <button
-            v-for="(v, i) in vicine"
-            :key="i"
-            class="coperta"
-            :class="{ scelta: scelta === i }"
-            :aria-pressed="scelta === i"
-            @click="scelta = i"
-          >
-            <span class="dorso"><SegnoZampa /></span>
-            <span class="nome-vicina">{{ v.nome }}</span>
-          </button>
-        </div>
+        <p v-reveal>{{ chiusaNota }}</p>
       </div>
     </section>
 
     <!-- 3. IL DONO NELL'OMBRA -->
-    <section class="riga capitolo" v-reveal>
-      <h2>Il dono nell’ombra</h2>
+    <section class="riga capitolo">
+      <h2 v-reveal>Il dono nell’ombra</h2>
       <div class="destra">
-        <p v-for="(p, i) in dono" :key="i">{{ p }}</p>
+        <p v-for="(p, i) in dono" :key="i" v-reveal>{{ p }}</p>
       </div>
     </section>
 
-    <blockquote class="citazione" v-reveal>{{ citazione }}</blockquote>
-
-    <section class="riga">
-      <div class="destra">
-        <p v-for="(p, i) in dono2" :key="i" v-reveal>{{ p }}</p>
-      </div>
-    </section>
-
-    <!-- IL FINALE: la carta si può rimettere dritta -->
-    <section class="riga finale" :class="{ raddrizzata }" v-reveal>
-      <img class="carta-finale" :src="publicAssetUrl(carta.immagine)" alt="" />
-      <div class="destra">
+    <!-- IL FINALE: la carta torna dritta.
+         (v-reveal sta sul contenitore interno: se stesse sullo stesso elemento
+          della classe "raddrizzata", Vue gli toglierebbe la classe che lo fa vedere) -->
+    <section class="finale" :class="{ raddrizzata }">
+      <div class="luce" aria-hidden="true"></div>
+      <div class="finale-dentro" v-reveal>
         <p class="frase-finale">{{ finale }}</p>
+
+        <img class="carta-finale" :src="publicAssetUrl(carta.immagine)" alt="La carta del Matto." />
+
         <button v-if="!raddrizzata" class="tasto" @click="raddrizzata = true">Rimetti dritta la carta</button>
-        <RouterLink v-else to="/numero/00/lettura-carte" class="tasto">Pesca le tue carte →</RouterLink>
+
+        <!-- quando la carta è dritta tornano le quattro frasi, una dopo l'altra -->
+        <ul v-else class="frasi-dritte">
+          <li v-for="(f, i) in frasiDritte" :key="i" :style="{ animationDelay: 0.9 + i * 0.45 + 's' }">{{ f }}</li>
+          <li class="pesca" :style="{ animationDelay: 0.9 + frasiDritte.length * 0.45 + 0.3 + 's' }">
+            <RouterLink to="/numero/00/lettura-carte" class="tasto">Pesca le tue carte →</RouterLink>
+          </li>
+        </ul>
       </div>
     </section>
   </article>
@@ -181,7 +186,7 @@ const raddrizzata = ref(false)
 <style scoped>
 /* ── LA GRIGLIA DELL'ARTICOLO ──
    Due colonne su tutta la larghezza: a sinistra i titoli, a destra il testo.
-   Il margine ai lati è piccolo (5vw), come nell'Aviation. */
+   Un solo stile di titolo, un solo stile di testo. */
 .riga {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -214,62 +219,45 @@ const raddrizzata = ref(false)
 /* I CAPITOLI: il titolo a sinistra, il testo a destra */
 .capitolo {
   padding-top: 110px;
-  padding-bottom: 30px;
+  padding-bottom: 20px;
   align-items: start;
 }
 .capitolo h2 {
   margin: 0 0 20px;
   font-family: var(--titoli);
   font-weight: 300;
-  font-size: clamp(40px, 4.6vw, 66px);
-  line-height: 1;
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 1.02;
 }
-.istruzione {
+.sottovoce {
   align-self: end;
   font-size: 15px;
   opacity: 0.75;
 }
 
-.etichetta-nota {
-  margin: 0 0 12px !important;
-  font-size: 11px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--accento, #CDA36F);
-}
-
-/* ── ACCANTO AD ALTRE CARTE ── */
-.accanto {
-  padding-top: 40px;
-  padding-bottom: 40px;
-  align-items: center;
-}
-.colonna-accanto { grid-column: 1; }
-.domanda-accanto {
-  font-family: var(--titoli);
-  font-size: 28px;
-  line-height: 1.3;
-}
+/* ── IL TAVOLO ── */
+.tavolo-riga { padding-bottom: 20px; }
 
 .tavolo {
-  grid-column: 2;
   display: flex;
   align-items: flex-end;
-  gap: 44px;
+  gap: 36px;
+  margin: 10px 0 34px;
 }
 
 .matto-tavolo {
-  width: 170px;
-  rotate: 182deg;
+  width: 150px;
+  flex-shrink: 0;
+  rotate: 181deg;
   filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
 }
 
-.coperte {
+.vicine {
   display: flex;
-  gap: 18px;
+  gap: 16px;
 }
 
-.coperta {
+.vicina {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -280,100 +268,120 @@ const raddrizzata = ref(false)
   color: inherit;
   font: inherit;
   cursor: pointer;
+  transition: opacity 0.5s, translate 0.5s var(--ease, ease);
 }
+.vicina img {
+  width: 116px;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.4));
+  transition: rotate 0.5s var(--ease, ease), filter 0.5s;
+}
+.vicina:nth-child(1) img { rotate: -3deg; }
+.vicina:nth-child(2) img { rotate: 2deg; }
+.vicina:nth-child(3) img { rotate: 4deg; }
+.vicina:hover { translate: 0 -6px; }
+.vicina.scelta { translate: 0 -18px; }
+.vicina.scelta img { rotate: 0deg; filter: drop-shadow(0 0 0 #CDA36F) drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)); }
+.vicina.spenta { opacity: 0.4; }
+.vicina:focus-visible { outline: 2px solid #CDA36F; outline-offset: 6px; border-radius: 8px; }
 
-/* il dorso del mazzo: cornice nera, puntini, la zampa al centro */
-.dorso {
-  display: grid;
-  place-items: center;
-  width: 120px;
-  aspect-ratio: 7 / 12;
-  border-radius: 8px;
-  border: 6px solid var(--cornice, #040707);
-  background:
-    radial-gradient(circle, color-mix(in srgb, #CDA36F 55%, transparent) 1.2px, transparent 1.6px) 0 0 / 12px 12px,
-    var(--sfumatura, #57184B);
-  color: #CDA36F;
-  font-size: 30px;
-  box-shadow: 0 14px 24px -8px rgba(0, 0, 0, 0.5);
-  transition: translate 0.5s var(--ease, ease), rotate 0.5s var(--ease, ease), box-shadow 0.5s;
-}
-.coperta:nth-child(1) .dorso { rotate: -4deg; }
-.coperta:nth-child(2) .dorso { rotate: 2deg; }
-.coperta:nth-child(3) .dorso { rotate: 5deg; }
-.coperta:hover .dorso { translate: 0 -8px; }
-.coperta.scelta .dorso {
-  translate: 0 -22px;
-  rotate: 0deg;
-  box-shadow: 0 0 0 2px #CDA36F, 0 24px 34px -10px rgba(0, 0, 0, 0.6);
-}
-.coperta:focus-visible { outline: 2px solid #CDA36F; outline-offset: 6px; border-radius: 8px; }
-
-.nome-vicina {
-  font-size: 12px;
-  letter-spacing: 1px;
-  max-width: 120px;
-  line-height: 1.3;
-  text-align: center;
+.tipo {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
   opacity: 0.8;
 }
-.coperta.scelta .nome-vicina { opacity: 1; color: var(--accento, #CDA36F); }
+.vicina.scelta .tipo { opacity: 1; color: var(--accento, #CDA36F); }
 
+/* la risposta: l'unico corsivo grande di questa parte */
 .lettura {
-  min-height: 3.6em;
+  min-height: 2.6em;
   font-family: var(--titoli);
-  font-weight: 300;
-  font-size: clamp(26px, 2.6vw, 36px);
-  line-height: 1.2;
-}
-.lettura em { color: var(--accento, #CDA36F); }
-.invito {
-  font-family: var(--testi);
-  font-size: 12px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  opacity: 0.6;
+  font-style: italic;
+  font-size: 28px;
+  line-height: 1.25;
+  color: var(--accento, #CDA36F);
 }
 
 .appare-enter-active, .appare-leave-active { transition: opacity 0.4s, translate 0.4s; }
 .appare-enter-from { opacity: 0; translate: 0 10px; }
 .appare-leave-to { opacity: 0; }
 
-/* ── LA CITAZIONE: larga, da margine a margine ── */
-.citazione {
-  margin: 60px 0 70px;
-  padding: 0 5vw;
-  max-width: 1300px;
-  font-family: var(--titoli);
-  font-style: italic;
-  font-weight: 300;
-  font-size: clamp(42px, 6.4vw, 96px);
-  line-height: 1.02;
-  color: var(--accento, #CDA36F);
-}
-
 /* ── IL FINALE ── */
 .finale {
+  position: relative;
+  padding: 120px 5vw 140px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* la luce: quando la carta torna dritta, dietro di lei si accende un chiarore oro */
+.luce {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 900px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(205, 163, 111, 0.45), rgba(205, 163, 111, 0) 65%);
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 1.6s ease 0.5s, scale 2s var(--ease, ease) 0.5s;
+  pointer-events: none;
+}
+.raddrizzata .luce { opacity: 1; scale: 1; }
+
+.finale-dentro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding-top: 70px;
-  padding-bottom: 140px;
 }
-.carta-finale {
-  grid-column: 1;
-  justify-self: end;
-  width: 190px;
-  rotate: 180deg;
-  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45));
-  transition: rotate 1.4s cubic-bezier(0.6, -0.2, 0.3, 1.25);
-}
-.raddrizzata .carta-finale { rotate: -3deg; }
 
 .frase-finale {
+  max-width: 760px;
+  margin: 0 0 56px;
   font-family: var(--titoli);
   font-style: italic;
   font-weight: 300;
   font-size: clamp(32px, 3.6vw, 50px);
   line-height: 1.12;
+}
+
+.carta-finale {
+  width: 210px;
+  rotate: 180deg;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.5));
+  transition: rotate 1.4s cubic-bezier(0.6, -0.2, 0.3, 1.25), filter 1.4s;
+}
+.raddrizzata .carta-finale {
+  rotate: 0deg;
+  filter: drop-shadow(0 0 40px rgba(205, 163, 111, 0.55)) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.35));
+}
+
+.finale .tasto { margin-top: 44px; }
+
+/* le quattro frasi dritte che tornano */
+.frasi-dritte {
+  list-style: none;
+  margin: 44px 0 0;
+  padding: 0;
+}
+.frasi-dritte li {
+  margin: 0 0 10px;
+  font-family: var(--titoli);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.3;
+  opacity: 0;
+  animation: torna 0.9s var(--ease, ease) forwards;
+}
+.frasi-dritte .pesca { margin-top: 30px; font-family: var(--testi); font-style: normal; }
+.frasi-dritte .pesca .tasto { margin-top: 0; }
+
+@keyframes torna {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 .tasto {
@@ -391,16 +399,9 @@ const raddrizzata = ref(false)
 }
 .tasto:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 
-/* ── TABLET: il tavolo va sotto il testo ── */
+/* ── TABLET ── */
 @media (max-width: 1100px) {
-  /* ordine: domanda, tavolo, risposta, chiusa */
-  .accanto { display: flex; flex-direction: column; align-items: stretch; }
-  .colonna-accanto { display: contents; }
-  .domanda-accanto { order: 1; }
-  .tavolo { order: 2; margin: 10px 0 40px; justify-content: center; }
-  .lettura { order: 3; }
-  .chiusa-nota { order: 4; }
-  .invito { display: none; }
+  .tavolo { flex-direction: column; align-items: center; }
 }
 
 /* ── TELEFONO: una colonna sola ── */
@@ -410,23 +411,23 @@ const raddrizzata = ref(false)
     padding: 0 22px;
     font-size: 17px;
   }
-  .destra, .colonna-accanto, .tavolo, .carta-finale { grid-column: 1; }
+  .destra { grid-column: 1; }
   .introduzione { padding-top: 64px; }
   .capitolo { padding-top: 70px; }
-  .istruzione { align-self: start; }
-  .domanda-accanto { font-size: 23px; }
-  .tavolo { flex-direction: column; align-items: center; gap: 36px; }
+  .sottovoce { align-self: start; }
   .matto-tavolo { width: 110px; }
-  .coperte { gap: 12px; }
-  .dorso { width: 86px; border-width: 5px; font-size: 24px; }
-  .nome-vicina { max-width: 86px; font-size: 11px; }
-  .invito { display: none; }
-  .citazione { padding: 0 22px; margin: 30px 0 50px; }
-  .finale { text-align: center; row-gap: 36px; padding-bottom: 100px; }
-  .carta-finale { justify-self: center; width: 130px; }
+  .vicine { gap: 10px; }
+  .vicina img { width: 92px; }
+  .tipo { font-size: 9px; letter-spacing: 1px; max-width: 92px; }
+  .lettura { font-size: 23px; }
+  .finale { padding: 80px 22px 100px; }
+  .carta-finale { width: 150px; }
+  .frasi-dritte li { font-size: 21px; }
+  .luce { width: 600px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carta-finale, .dorso { transition: none; }
+  .carta-finale, .vicina, .vicina img, .luce { transition: none; }
+  .frasi-dritte li { animation: none; opacity: 1; }
 }
 </style>
